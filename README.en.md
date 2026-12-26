@@ -2,27 +2,32 @@
 
 # Z-Image Lab
 
-[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.11-EE4C2C?logo=pytorch&logoColor=white)](docs/deploy.md)
-[![RTX 5090](https://img.shields.io/badge/RTX_5090-150_PNGs-527A14?logo=nvidia&logoColor=white)](docs/rtx5090/measurements.csv)
-[![LoRA](https://img.shields.io/badge/LoRA-Z--Image_Base-7556C6)](docs/lora.md)
+<picture><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&amp;logoColor=white" alt="Python"></picture>
+<picture><img src="https://img.shields.io/badge/PyTorch-2.11-EE4C2C?logo=pytorch&amp;logoColor=white" alt="PyTorch"></picture>
+<picture><img src="https://img.shields.io/badge/RTX_5090-150_PNGs-527A14?logo=nvidia&amp;logoColor=white" alt="RTX 5090"></picture>
+<picture><img src="https://img.shields.io/badge/LoRA-Z--Image_Base-7556C6" alt="LoRA"></picture>
 
 Run Z-Image locally, train a style LoRA, and compare how precision, compilation and sampling steps affect the same image. Each run saves the prompt and seed so you can repeat the comparison.
 
 **One RTX 5090, native 1024 × 1024.** With Z-Image-Turbo at nine steps, compilation and dynamic FP8 cut median warm latency from **3.044 s to 1.763 s**. At six steps it fell to **1.262 s**. Both FP8 runs returned all 30 images within two seconds.
 
-### One letter, three settings
+### A letter by the window · Seed 43
 
 > Blue watercolor novel cover. A white-haired boy writes a letter by the window. Leave the top right clear. No text.
 
 | BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
 | :---: | :---: | :---: |
-| [![A letter by the window · baseline · 43](docs/rtx5090/16-baseline.png)](docs/rtx5090/16-baseline.png) | [![A letter by the window · fp8 · 43](docs/rtx5090/16-fp8.png)](docs/rtx5090/16-fp8.png) | [![A letter by the window · six · 43](docs/rtx5090/16-six.png)](docs/rtx5090/16-six.png) |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-baseline.png" alt="A letter by the window · BF16 · 9 steps · eager" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-fp8.png" alt="A letter by the window · FP8 · 9 steps · compiled" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-six.png" alt="A letter by the window · FP8 · 6 steps · compiled" width="320"></picture> |
 | 3.052 s | 1.778 s | 1.262 s |
 
-Seed `43`. All three leave room for a title. Look at the folded paper in his hand, the pen and the window latch. The six-step image changes the fold and the window frame. Times below each image are **individual requests**. Click to inspect the original PNG. The example below uses the original Chinese prompt.
+| BF16 · 9 steps · compiled | BF16 · 6 steps · compiled |
+| :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-compiled.png" alt="A letter by the window · BF16 · 9 steps · compiled" width="480"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-six-bf16.png" alt="A letter by the window · BF16 · 6 steps · compiled" width="480"></picture> |
+| 2.613 s | 1.824 s |
 
-[20 images across five configurations](docs/rtx5090/README.md) · [150 measurements](docs/rtx5090/measurements.csv) · [90 AI reviews](docs/rtx5090/review.csv) · [Quick start](#quick-start)
+All five images in each scene share a prompt and seed. Each time belongs to the image directly above it. Compare the two FP8 images in the first row. At six steps, the fold in the paper and the window frame change. The quick start uses the original Chinese prompt.
+
+[150 measurements](docs/rtx5090/measurements.csv) · [90 AI reviews](docs/rtx5090/review.csv) · [Quick start](#quick-start)
 
 ## RTX 5090 benchmark
 
@@ -54,21 +59,45 @@ One RTX 5090 (32 GB), driver 595.71.05, Python 3.12, PyTorch 2.11.0+cu128, Torch
 
 | BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
 | :---: | :---: | :---: |
-| [![Bookstore sign · baseline · 42](docs/rtx5090/00-baseline.png)](docs/rtx5090/00-baseline.png) | [![Bookstore sign · fp8 · 42](docs/rtx5090/00-fp8.png)](docs/rtx5090/00-fp8.png) | [![Bookstore sign · six · 42](docs/rtx5090/00-six.png)](docs/rtx5090/00-six.png) |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/00-baseline.png" alt="Bookstore sign · BF16 · 9 steps · eager" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/00-fp8.png" alt="Bookstore sign · FP8 · 9 steps · compiled" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/00-six.png" alt="Bookstore sign · FP8 · 6 steps · compiled" width="320"></picture> |
 | 3.030 s | 1.747 s | 1.253 s |
 
-All three signs correctly read 山海书局. Zoom in on the edges of the sign. The thin white border disappears at six steps.
+| BF16 · 9 steps · compiled | BF16 · 6 steps · compiled |
+| :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/00-compiled.png" alt="Bookstore sign · BF16 · 9 steps · compiled" width="480"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/00-six-bf16.png" alt="Bookstore sign · BF16 · 6 steps · compiled" width="480"></picture> |
+| 2.596 s | 1.813 s |
+
+All three signs in the first row correctly read 山海书局. The thin white border disappears in the six-step FP8 image.
 
 ### Mechanical watch · Seed 43
 
 | BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
 | :---: | :---: | :---: |
-| [![Mechanical watch · baseline · 43](docs/rtx5090/15-baseline.png)](docs/rtx5090/15-baseline.png) | [![Mechanical watch · fp8 · 43](docs/rtx5090/15-fp8.png)](docs/rtx5090/15-fp8.png) | [![Mechanical watch · six · 43](docs/rtx5090/15-six.png)](docs/rtx5090/15-six.png) |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/15-baseline.png" alt="Mechanical watch · BF16 · 9 steps · eager" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/15-fp8.png" alt="Mechanical watch · FP8 · 9 steps · compiled" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/15-six.png" alt="Mechanical watch · FP8 · 6 steps · compiled" width="320"></picture> |
 | 3.039 s | 1.761 s | 1.255 s |
+
+| BF16 · 9 steps · compiled | BF16 · 6 steps · compiled |
+| :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/15-compiled.png" alt="Mechanical watch · BF16 · 9 steps · compiled" width="480"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/15-six-bf16.png" alt="Mechanical watch · BF16 · 6 steps · compiled" width="480"></picture> |
+| 2.604 s | 1.816 s |
 
 Look at the lettering on the dial. The letters are easier to distinguish in the baseline, while strokes merge in both FP8 images. For product shots, check small type and minute marks against the nine-step BF16 reference.
 
-The [teapot comparison](docs/rtx5090/README.md#红壶与柠檬--teapot-and-lemons--seed-43) shows a different failure. The prompt asks for two lemons to the left of the pot. The baseline and all three candidates under two seconds drew three. Changing precision alone may leave a counting error intact.
+### Teapot and lemons · Seed 43
+
+> Overhead view of a red ceramic teapot on a white table, two lemons to its left and a clear glass of water to its right.
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/14-baseline.png" alt="Teapot and lemons · BF16 · 9 steps · eager" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/14-fp8.png" alt="Teapot and lemons · FP8 · 9 steps · compiled" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/14-six.png" alt="Teapot and lemons · FP8 · 6 steps · compiled" width="320"></picture> |
+| 3.039 s | 1.762 s | 1.256 s |
+
+| BF16 · 9 steps · compiled | BF16 · 6 steps · compiled |
+| :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/14-compiled.png" alt="Teapot and lemons · BF16 · 9 steps · compiled" width="480"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/14-six-bf16.png" alt="Teapot and lemons · BF16 · 6 steps · compiled" width="480"></picture> |
+| 2.608 s | 1.818 s |
+
+All five images show an extra lemon. Changing precision or step count alone may leave a counting error intact.
 
 ### Blind pair review
 
