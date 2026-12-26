@@ -2,7 +2,7 @@
 
 ## CPU 功能验证
 
-首轮功能验证运行在 Apple Silicon Mac 的 CPU 上。使用 Python 3.13、PyTorch 2.11.0、Diffusers 0.38.0、Transformers 4.57.6 和 PEFT 0.18.1。调整编译参数并增加六步 BF16 对照后，使用摘要匹配的上游训练脚本离线复跑，本地 87 项测试全部通过。
+首轮功能验证运行在 Apple Silicon Mac 的 CPU 上。使用 Python 3.13、PyTorch 2.11.0、Diffusers 0.38.0、Transformers 4.57.6 和 PEFT 0.18.1。加入图集校验后，在包含全部原图的工作区使用摘要匹配的上游训练脚本离线复跑，96 项测试全部通过。
 
 | 已执行 | 观察结果 | 能说明什么 |
 | --- | --- | --- |
@@ -18,7 +18,7 @@
 
 ### 复跑 CPU 测试
 
-在独立环境中安装[训练与测试依赖](../pyproject.toml)，保存固定版本的[官方训练脚本](lora.md)。测试会校验脚本摘要，使用随机初始化的微型模型离线训练。省略 `ZIMAGE_TEST_TRAINER` 会跳过上游脚本集成测试。
+在独立环境中安装[训练与测试依赖](../pyproject.toml)，保存固定版本的[官方训练脚本](lora.md)。测试会校验脚本摘要，使用随机初始化的微型模型离线训练。省略 `ZIMAGE_TEST_TRAINER` 会跳过上游脚本集成测试。按首页命令克隆时会跳过原图校验，运行 `git sparse-checkout add docs/rtx5090` 可补齐图集后复测。
 
 ```bash
 python3 -m venv .venv-cpu
@@ -35,6 +35,10 @@ OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 ZIMAGE_TEST_TRAINER="$VIRTUAL_ENV/train_dream
 本轮使用 Z-Image-Turbo 完整权重。每组单独启动服务，服务预热后再发两次预热请求。正式采集覆盖 10 条中英文提示词和种子 42、43、44，共 30 张原生 1024 × 1024 PNG。每次只生成一张，沿用原生 VAE 分块解码，关闭超分、LoRA 和 TensorRT。步数为传给管线的参数。
 
 计时从同机客户端发起 HTTP 请求到收齐 PNG，包含生成与编码，排除模型加载、首次编译、预热、客户端验图和存盘。P50 为中位数，P95 取排序后第 29 张。显存为 PyTorch 分配峰值。数字仅适用于本轮单请求测试，不能推算公网、多用户或冷启动延迟。
+
+### 逐张核对
+
+打开[场景文件夹](rtx5090/)，选一个种子。每张图下方给出本机请求耗时。用文件名中的样本编号和配置名匹配[逐张记录](rtx5090/measurements.csv)的 `sample_index` 与 `mode`。例如，`watercolor/16-fp8.png` 对应种子 43、样本 16、九步动态 FP8。可用 `png_sha256` 核对原始文件。
 
 ### 首轮与复测
 

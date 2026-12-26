@@ -7,27 +7,64 @@
 <picture><img src="https://img.shields.io/badge/RTX_5090-150_PNGs-527A14?logo=nvidia&amp;logoColor=white" alt="RTX 5090"></picture>
 <picture><img src="https://img.shields.io/badge/LoRA-Z--Image_Base-7556C6" alt="LoRA"></picture>
 
-在本地运行 Z-Image，训练风格 LoRA，用同一组提示词和种子比较量化、编译和采样步数对出图速度与画质的影响。
+在本地运行 Z-Image、训练风格 LoRA，用相同的提示词和种子对比不同配置的速度与画质。
 
 **单张 RTX 5090，原生 1024 × 1024。** Z-Image-Turbo 保留 9 步，启用编译与动态 FP8 后，预热后的中位耗时从 **3.044 秒降到 1.763 秒**。减到 6 步后是 **1.262 秒**。两组 FP8 各 30 张全部在两秒内返回。
 
-### 窗边的信 · 种子 43
+[生成第一张图](#生成第一张图) · [性能数据](#rtx-5090-实测) · [配对盲评](#配对盲评)
+
+## 提速后，哪些细节会变？
+
+每组使用同一条提示词、同一个种子。图下是单次请求的实测耗时。对比中间和右边两张 FP8 图，可以单独看减少采样步数的影响。
+
+### 水彩插画 · 窗边的信 · 种子 43
 
 > 蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。
 
 | BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
 | :---: | :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-baseline.png" alt="窗边的信 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-fp8.png" alt="窗边的信 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-six.png" alt="窗边的信 · 动态 FP8 · 6 步编译" width="320"></picture> |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/watercolor/16-baseline.png" alt="窗边的信 · 43 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/watercolor/16-fp8.png" alt="窗边的信 · 43 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/watercolor/16-six.png" alt="窗边的信 · 43 · 动态 FP8 · 6 步编译" width="320"></picture> |
 | 3.052 s | 1.778 s | 1.262 s |
 
-| BF16 · 9 步编译 | BF16 · 6 步编译 |
-| :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-compiled.png" alt="窗边的信 · BF16 · 9 步编译" width="480"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-six-bf16.png" alt="窗边的信 · BF16 · 6 步编译" width="480"></picture> |
-| 2.613 s | 1.824 s |
+两张 FP8 图都保留了右上角的留白。九步时少年手里是一张信纸，六步时变成了带黄色封口的信封。
 
-同一场景的提示词和种子保持不变。窗边的信、书店招牌、机械表和红壶与柠檬各展示五种配置，其余六个场景各展示九步 BF16 原版、九步 FP8 和六步 FP8 三种配置。图下标注单张实际耗时。对比第一排的两张 FP8 图，减到六步后，信纸的折角和窗框都变了。
+### 人像摄影 · 小提琴手 · 种子 42
 
-[150 条逐张数据](docs/rtx5090/measurements.csv) · [90 条 AI 盲评](docs/rtx5090/review.csv) · [生成第一张图](#生成第一张图)
+| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
+| :---: | :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/violinist/03-baseline.png" alt="小提琴手 · 42 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/violinist/03-fp8.png" alt="小提琴手 · 42 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/violinist/03-six.png" alt="小提琴手 · 42 · 动态 FP8 · 6 步编译" width="320"></picture> |
+| 3.029 s | 1.751 s | 1.257 s |
+
+三张图都能看清卷发和脸颊上的雀斑。再看握弓的手，手指的轮廓也都在。
+
+### 街头夜景 · 雨后夜市 · 种子 42
+
+| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
+| :---: | :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/night-market/08-baseline.png" alt="雨后夜市 · 42 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/night-market/08-fp8.png" alt="雨后夜市 · 42 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/night-market/08-six.png" alt="雨后夜市 · 42 · 动态 FP8 · 6 步编译" width="320"></picture> |
+| 3.043 s | 1.762 s | 1.264 s |
+
+三张图都保留了伞下两人的对视和笑容。背景里还能看清自行车和湿路上的灯光倒影。
+
+### 自然风光 · 雪山日出 · 种子 42
+
+| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
+| :---: | :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/mountains/07-baseline.png" alt="雪山日出 · 42 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/mountains/07-fp8.png" alt="雪山日出 · 42 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/mountains/07-six.png" alt="雪山日出 · 42 · 动态 FP8 · 6 步编译" width="320"></picture> |
+| 3.046 s | 1.764 s | 1.263 s |
+
+九步 BF16 的山顶晨光更明显。看前景的松枝，六步 FP8 的松针分叉少了一些细节。
+
+### 产品特写 · 机械表 · 种子 43
+
+| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
+| :---: | :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/watch/15-baseline.png" alt="机械表 · 43 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/watch/15-fp8.png" alt="机械表 · 43 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@a32ccd4d8031bcac90f43c2c2becb8c6ac3ebd8d/docs/rtx5090/watch/15-six.png" alt="机械表 · 43 · 动态 FP8 · 6 步编译" width="320"></picture> |
+| 3.039 s | 1.761 s | 1.255 s |
+
+两张 FP8 图的表盘字母都有笔画粘连。做产品图时，可以放大检查字标和分刻线。
+
+**[查看更多对比 →](docs/rtx5090/)**　10 个场景 × 3 个种子 × 5 种配置，共 150 张原图。打开场景文件夹，还能对比书店招牌上的汉字、编竹篮的手指和弧形楼梯的线条。
 
 ## RTX 5090 实测
 
@@ -47,105 +84,7 @@
 
 **环境**　RTX 5090（32 GB），驱动 595.71.05，Python 3.12，PyTorch 2.11.0+cu128，TorchAO 0.17.0+cu128，Diffusers 0.38.0。编译使用 `default`。本轮未启用超分、LoRA 或 TensorRT。[完整验证记录与首轮编译失败原因](docs/verification.md#rtx-5090-单卡实测)
 
-## 提速后，哪些细节会变？
-
-### 小提琴手肖像 · 种子 42
-
-| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
-| :---: | :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/03-baseline.png" alt="小提琴手肖像 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/03-fp8.png" alt="小提琴手肖像 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/03-six.png" alt="小提琴手肖像 · 动态 FP8 · 6 步编译" width="320"></picture> |
-| 3.029 s | 1.751 s | 1.257 s |
-
-三张都能看清卷发、雀斑和握弓的手指。
-
-### 编竹篮的双手 · 种子 43
-
-| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
-| :---: | :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/12-baseline.png" alt="编竹篮的双手 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/12-fp8.png" alt="编竹篮的双手 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/12-six.png" alt="编竹篮的双手 · 动态 FP8 · 6 步编译" width="320"></picture> |
-| 3.050 s | 1.764 s | 1.266 s |
-
-原版能看清手指把竹篾压进篮身，九步 FP8 里手中的竹篾像是散开的。
-
-### 雨后夜市 · 种子 42
-
-| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
-| :---: | :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/08-baseline.png" alt="雨后夜市 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/08-fp8.png" alt="雨后夜市 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/08-six.png" alt="雨后夜市 · 动态 FP8 · 6 步编译" width="320"></picture> |
-| 3.043 s | 1.762 s | 1.264 s |
-
-三张都保留了伞下两人的对视和笑容，远处的自行车与路面灯影也清晰可见。
-
-### 雪山日出 · 种子 42
-
-| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
-| :---: | :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/07-baseline.png" alt="雪山日出 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/07-fp8.png" alt="雪山日出 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/07-six.png" alt="雪山日出 · 动态 FP8 · 6 步编译" width="320"></picture> |
-| 3.046 s | 1.764 s | 1.263 s |
-
-原版山顶的晨光比九步 FP8 明显，前景松针比六步 FP8 清晰。
-
-### 日光下的弧形楼梯 · 种子 44
-
-| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
-| :---: | :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/29-baseline.png" alt="日光下的弧形楼梯 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/29-fp8.png" alt="日光下的弧形楼梯 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/29-six.png" alt="日光下的弧形楼梯 · 动态 FP8 · 6 步编译" width="320"></picture> |
-| 3.040 s | 1.760 s | 1.255 s |
-
-九步 FP8 的细扶手比原版连贯，但三张都没画出要求的直栏杆。
-
-### 暮色中的咖啡馆橱窗 · 种子 42
-
-| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
-| :---: | :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/01-baseline.png" alt="暮色中的咖啡馆橱窗 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/01-fp8.png" alt="暮色中的咖啡馆橱窗 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/01-six.png" alt="暮色中的咖啡馆橱窗 · 动态 FP8 · 6 步编译" width="320"></picture> |
-| 3.031 s | 1.748 s | 1.250 s |
-
-三张都写对了「OPEN 7 DAYS」，九步 FP8 的右上角多了两行杂字。
-
-### 书店招牌 · 种子 42
-
-| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
-| :---: | :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/00-baseline.png" alt="书店招牌 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/00-fp8.png" alt="书店招牌 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/00-six.png" alt="书店招牌 · 动态 FP8 · 6 步编译" width="320"></picture> |
-| 3.030 s | 1.747 s | 1.253 s |
-
-| BF16 · 9 步编译 | BF16 · 6 步编译 |
-| :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/00-compiled.png" alt="书店招牌 · BF16 · 9 步编译" width="480"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/00-six-bf16.png" alt="书店招牌 · BF16 · 6 步编译" width="480"></picture> |
-| 2.596 s | 1.813 s |
-
-第一排三张都写对了「山海书局」。看招牌边缘，六步 FP8 版少了一圈细白边。
-
-### 机械表 · 种子 43
-
-| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
-| :---: | :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/15-baseline.png" alt="机械表 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/15-fp8.png" alt="机械表 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/15-six.png" alt="机械表 · 动态 FP8 · 6 步编译" width="320"></picture> |
-| 3.039 s | 1.761 s | 1.255 s |
-
-| BF16 · 9 步编译 | BF16 · 6 步编译 |
-| :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/15-compiled.png" alt="机械表 · BF16 · 9 步编译" width="480"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/15-six-bf16.png" alt="机械表 · BF16 · 6 步编译" width="480"></picture> |
-| 2.604 s | 1.816 s |
-
-看表盘中间的字标。原版的字母更容易分辨，两个 FP8 版本都出现了笔画粘连。要做产品图，建议保留九步 BF16 作对照，再检查小字和刻度。
-
-### 红壶与柠檬 · 种子 43
-
-> 一只红色陶壶，左边两颗柠檬，右边一个透明水杯，俯拍白桌面。
-
-| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
-| :---: | :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/14-baseline.png" alt="红壶与柠檬 · BF16 · 9 步原版" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/14-fp8.png" alt="红壶与柠檬 · 动态 FP8 · 9 步编译" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/14-six.png" alt="红壶与柠檬 · 动态 FP8 · 6 步编译" width="320"></picture> |
-| 3.039 s | 1.762 s | 1.256 s |
-
-| BF16 · 9 步编译 | BF16 · 6 步编译 |
-| :---: | :---: |
-| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/14-compiled.png" alt="红壶与柠檬 · BF16 · 9 步编译" width="480"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/14-six-bf16.png" alt="红壶与柠檬 · BF16 · 6 步编译" width="480"></picture> |
-| 2.608 s | 1.818 s |
-
-五张图都多画了一颗柠檬。遇到数量错误，只切换精度或步数未必能解决。
+[150 条逐张数据](docs/rtx5090/measurements.csv) · [90 条 AI 盲评](docs/rtx5090/review.csv)
 
 ### 配对盲评
 
@@ -164,8 +103,9 @@
 在支持原生 BF16 的 NVIDIA 显卡上使用 Linux 与 Python 3.11 或 3.12。下面用 CUDA 12.8 版 PyTorch 和首页水彩封面的原始提示词。如果已有 [Turbo 权重](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo)，可按[本地路径设置](docs/deploy.md)跳过下载。
 
 ```bash
-git clone https://github.com/liaowu-alex/zimage-lab.git
+git clone --filter=blob:none --sparse https://github.com/liaowu-alex/zimage-lab.git
 cd zimage-lab
+git sparse-checkout set app scripts tests zimage docs/licenses
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
@@ -196,7 +136,7 @@ OMP_NUM_THREADS=4 TORCHINDUCTOR_COMPILE_THREADS=4 TOKENIZERS_PARALLELISM=false \
 
 ### 用同一场景比较六种画风
 
-固定种子 `42`，让穿黄雨衣的狐狸骑车过桥。前六条[提示词](scripts/style_prompts.json)只换画风，依次测试赛璐璐、三维动画、黏土定格、剪纸、水墨和像素画。后四条测试陶艺师、列车乘客、峡谷和温室阅览室。
+这组提示词供本地复跑，未计入上面的 150 张实测图。固定种子 `42`，让穿黄雨衣的狐狸骑车过桥。前六条[提示词](scripts/style_prompts.json)只换画风，依次测试赛璐璐、三维动画、黏土定格、剪纸、水墨和像素画。后四条测试陶艺师、列车乘客、峡谷和温室阅览室。
 
 ```bash
 python -m zimage experiment --styles --run --out runs/styles
@@ -223,6 +163,6 @@ ZIMAGE_ATTENTION=sdpa ZIMAGE_VAE_TILING=1 OMP_NUM_THREADS=4 TORCHINDUCTOR_COMPIL
 | 推理加速 | [拆开测试编译、量化、减步和两步蒸馏](docs/acceleration.md) |
 | 性能评测 | [生成配对盲评页、检查耗时与失败率](docs/benchmark.md) |
 
-仓库包含评测提示词和精选原图。模型权重需另行下载。Base LoRA 微调和 NitroFusion2 两步蒸馏均未计入这次 Turbo 实测。
+上面的克隆命令跳过了约 202 MiB 的图集。需要本地原图时，在项目根目录运行 `git sparse-checkout add docs/rtx5090`。模型权重需另行下载。Base LoRA 微调和 NitroFusion2 两步蒸馏均未计入这次 Turbo 实测。
 
 [版本记录](CHANGELOG.md) · [通义 Z-Image](https://github.com/Tongyi-MAI/Z-Image) · [Diffusers](https://github.com/huggingface/diffusers) · [第三方说明](THIRD_PARTY_NOTICES.md)
