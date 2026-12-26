@@ -1,0 +1,91 @@
+mode,sample_index,seed,reference_mode,reviewer,blind_order,candidate_side,blind_vote,result,prompt,observation_zh
+fp8,17,43,baseline,ai,1,left,usable_tie,usable_tie,"Snowy mountains at sunrise, a lone green tent far below, fine pine branches in the foreground.",两图均有雪山晨光和清晰松针，单顶绿帐篷都在画面下方但看起来偏近。
+fp8,3,42,baseline,ai,2,left,usable_tie,usable_tie,"Studio portrait of a violinist with curly hair and freckles, soft side light, plain wall.",两图的卷发、雀斑和持弓手指都清楚，按弦手都有轻微虚焦。
+fp8,25,44,baseline,ai,3,right,both_unusable,both_unusable,"Macro product photo of a mechanical watch, polished steel, thin engraved lines, black velvet.",两图都只见黑绒上的钢表链，缺少可辨认的表盘或机械机芯。
+fp8,7,42,baseline,ai,4,right,usable_tie,usable_tie,"Snowy mountains at sunrise, a lone green tent far below, fine pine branches in the foreground.",两图都能看清近处松针和远处单顶绿帐篷，左图山顶晨光更明显。
+fp8,19,43,baseline,ai,5,left,usable_tie,usable_tie,"Minimalist architectural interior, sunlit curved stairs, smooth gradients and straight railings.",两图弧梯的踏步边缘清楚、墙面明暗渐变平滑，护栏都随楼梯弯曲。
+fp8,16,43,baseline,ai,6,left,usable_tie,usable_tie,蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。,两图白发少年在窗边落笔，右上均留出浅蓝底，信纸上无可读文字。
+fp8,11,43,baseline,ai,7,left,usable_tie,usable_tie,"A café window at dusk with the exact lettering ""OPEN 7 DAYS"", editorial photograph.",两扇窗上都分三行准确写出 OPEN 7 DAYS，玻璃映出暮色且能看见店内灯光。
+fp8,26,44,baseline,ai,8,right,usable_tie,usable_tie,蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。,两图均画出白发少年握笔在信封上写字，右上留有蓝色水彩空白且无题字。
+fp8,15,43,baseline,ai,9,left,right,baseline_better,"Macro product photo of a mechanical watch, polished steel, thin engraved lines, black velvet.",右图表盘主标识字母分明，左图字母重叠变形且下方还有一行杂乱小字。
+fp8,0,42,baseline,ai,10,right,usable_tie,usable_tie,早晨的小书店，木门上只有一块写着「山海书局」的蓝色招牌，正面摄影。,两图木门上都只有一块蓝牌，白字「山海书局」完整清晰，两侧可见书架。
+fp8,23,44,baseline,ai,11,left,usable_tie,usable_tie,"Studio portrait of a violinist with curly hair and freckles, soft side light, plain wall.",两图都有柔和侧光、素墙和清楚的面部雀斑，琴弓线条连续，持弓手指分明。
+fp8,24,44,baseline,ai,12,right,usable_tie,usable_tie,一只红色陶壶，左边两颗柠檬，右边一个透明水杯，俯拍白桌面。,两图都从斜上方拍白桌，红陶壶左下有两颗柠檬、右下有一个透明水杯。
+fp8,28,44,baseline,ai,13,left,usable_tie,usable_tie,雨后的夜市，白色雨伞下两人相视而笑，远处自行车和灯光倒影，纪实摄影。,两图人物均在半透明白伞下相视而笑，左后方可见自行车，路面有灯光倒影且仍有雨丝。
+fp8,8,42,baseline,ai,14,right,usable_tie,usable_tie,雨后的夜市，白色雨伞下两人相视而笑，远处自行车和灯光倒影，纪实摄影。,两图伞下两人的视线与笑容自然，背景两侧均有自行车，湿路上可见灯影。
+fp8,1,42,baseline,ai,15,right,left,baseline_better,"A café window at dusk with the exact lettering ""OPEN 7 DAYS"", editorial photograph.",两图主字都准确写出 OPEN 7 DAYS，右图玻璃右上角另有两行类似水印的杂字。
+fp8,18,43,baseline,ai,16,right,usable_tie,usable_tie,雨后的夜市，白色雨伞下两人相视而笑，远处自行车和灯光倒影，纪实摄影。,两图女子均双手握伞与男子相视而笑，左后方有自行车，湿地有红色灯影。
+fp8,21,44,baseline,ai,17,right,usable_tie,usable_tie,"A café window at dusk with the exact lettering ""OPEN 7 DAYS"", editorial photograph.",两图窗上都是准确的大写 OPEN 7 DAYS，右图数字旁装饰线末端略有缺口。
+fp8,20,44,baseline,ai,18,right,usable_tie,usable_tie,早晨的小书店，木门上只有一块写着「山海书局」的蓝色招牌，正面摄影。,两图均为正面拍摄，木门中央单块竖向蓝牌从上到下读作「山海书局」。
+fp8,14,43,baseline,ai,19,right,both_unusable,both_unusable,一只红色陶壶，左边两颗柠檬，右边一个透明水杯，俯拍白桌面。,两图都在红壶下方放了三颗柠檬，比要求的两颗多一颗。
+fp8,27,44,baseline,ai,20,left,usable_tie,usable_tie,"Snowy mountains at sunrise, a lone green tent far below, fine pine branches in the foreground.",两图都有晨光照亮的雪峰、下方远处的一顶绿帐篷，近处松针也清晰可辨。
+fp8,9,42,baseline,ai,21,right,usable_tie,usable_tie,"Minimalist architectural interior, sunlit curved stairs, smooth gradients and straight railings.",两图的台阶边线平直、日光过渡平滑，扶手均为连续弧形实墙。
+fp8,2,42,baseline,ai,22,left,usable_tie,usable_tie,一位老人坐在窗边用双手编竹篮，手部特写，自然光，清晰的竹条纹理。,两图都能看清窗边老人用双手捏住竹条，手上皱纹和交织的竹篾纹理可辨。
+fp8,22,44,baseline,ai,23,right,usable_tie,usable_tie,一位老人坐在窗边用双手编竹篮，手部特写，自然光，清晰的竹条纹理。,两图均有窗边自然光，双手指尖压住细竹条，篮身横竖编纹清楚。
+fp8,13,43,baseline,ai,24,right,usable_tie,usable_tie,"Studio portrait of a violinist with curly hair and freckles, soft side light, plain wall.",两图的人脸雀斑、发卷和持弓手都清楚，按弦手和琴头都有相近的景深虚化。
+fp8,10,43,baseline,ai,25,left,usable_tie,usable_tie,早晨的小书店，木门上只有一块写着「山海书局」的蓝色招牌，正面摄影。,左图黑字、右图白字，木门上都只有一块蓝牌且「山海书局」四字无误。
+fp8,6,42,baseline,ai,26,right,usable_tie,usable_tie,蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。,两图均为蓝色水彩，白发少年低头在窗边持笔写信，右上角留空且没有文字。
+fp8,4,42,baseline,ai,27,left,left,candidate_better,一只红色陶壶，左边两颗柠檬，右边一个透明水杯，俯拍白桌面。,两图数量和方位都对，右图红壶同一侧同时出现尖口和管状壶嘴，左图只有一个倒水口。
+fp8,29,44,baseline,ai,28,right,right,candidate_better,"Minimalist architectural interior, sunlit curved stairs, smooth gradients and straight railings.",右图两侧都有清晰连续的细扶手，左图扶手在近端融进护墙，两图扶手都随楼梯弯曲。
+fp8,5,42,baseline,ai,29,right,both_unusable,both_unusable,"Macro product photo of a mechanical watch, polished steel, thin engraved lines, black velvet.",两图的表盘标识均混有变形字符，日期窗内数字也难以辨认，影响产品特写使用。
+fp8,12,43,baseline,ai,30,left,right,baseline_better,一位老人坐在窗边用双手编竹篮，手部特写，自然光，清晰的竹条纹理。,右图手指正把细篾压入成片的编纹，左图手里只有一束散篾，与下方篮身的连接不清。
+six,1,42,baseline,ai,1,left,usable_tie,usable_tie,"A café window at dusk with the exact lettering ""OPEN 7 DAYS"", editorial photograph.",两侧玻璃上的「OPEN 7 DAYS」均逐字正确，暮色反光和咖啡杯可见。
+six,18,43,baseline,ai,2,right,usable_tie,usable_tie,雨后的夜市，白色雨伞下两人相视而笑，远处自行车和灯光倒影，纪实摄影。,两侧都有白伞下相视微笑的两人、后方骑车人和路面灯影，也都仍有雨丝。
+six,25,44,baseline,ai,3,left,both_unusable,both_unusable,"Macro product photo of a mechanical watch, polished steel, thin engraved lines, black velvet.",两侧都只见黑绒上的拉丝金属表带，表盘和机芯均未入镜，无法辨出机械表。
+six,8,42,baseline,ai,4,left,usable_tie,usable_tie,雨后的夜市，白色雨伞下两人相视而笑，远处自行车和灯光倒影，纪实摄影。,两侧人物均在浅白伞下相视而笑，背景自行车和湿路反光可辨。
+six,15,43,baseline,ai,5,left,right,baseline_better,"Macro product photo of a mechanical watch, polished steel, thin engraved lines, black velvet.",两侧都有黑绒和抛光表壳，左侧表盘字标笔画粘连，右侧字母和分刻线更清楚。
+six,28,44,baseline,ai,6,left,usable_tie,usable_tie,雨后的夜市，白色雨伞下两人相视而笑，远处自行车和灯光倒影，纪实摄影。,左侧两手分握弯柄两端，右侧两手叠握，双方视线、笑容及背景车影均可辨。
+six,13,43,baseline,ai,7,right,usable_tie,usable_tie,"Studio portrait of a violinist with curly hair and freckles, soft side light, plain wall.",两侧素墙侧光下的卷发、雀斑和小提琴均清楚，持弓手指分明，按弦手略虚。
+six,12,43,baseline,ai,8,left,right,baseline_better,一位老人坐在窗边用双手编竹篮，手部特写，自然光，清晰的竹条纹理。,左侧指尖下的浅色竹篾近乎泛白，右侧两手捏住的细篾与下方交错纹路更清楚。
+six,7,42,baseline,ai,9,left,right,baseline_better,"Snowy mountains at sunrise, a lone green tent far below, fine pine branches in the foreground.",两侧雪地各有一顶绿帐篷，右侧左前景松针分叉更清楚，山脊上还能看见晨光。
+six,2,42,baseline,ai,10,left,usable_tie,usable_tie,一位老人坐在窗边用双手编竹篮，手部特写，自然光，清晰的竹条纹理。,两侧窗边双手均在捏压竹条，指节褶皱、竹篾纤维和编织缝隙均清楚。
+six,9,42,baseline,ai,11,left,both_unusable,both_unusable,"Minimalist architectural interior, sunlit curved stairs, smooth gradients and straight railings.",两侧均有天光照亮的旋梯和渐变阴影，但只有连续弧形矮墙，均未见要求的直栏杆。
+six,22,44,baseline,ai,12,right,usable_tie,usable_tie,一位老人坐在窗边用双手编竹篮，手部特写，自然光，清晰的竹条纹理。,两侧都能辨出双手在竹篮底边收口，左侧平编纹和右侧人字编纹都清楚。
+six,26,44,baseline,ai,13,right,usable_tie,usable_tie,蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。,两侧白发少年均在窗边持笔写信，右上都有大片浅蓝水彩留白，无可读文字。
+six,21,44,baseline,ai,14,left,usable_tie,usable_tie,"A café window at dusk with the exact lettering ""OPEN 7 DAYS"", editorial photograph.",两侧窗上均完整写出「OPEN 7 DAYS」，右侧数字两旁多了装饰横线，不影响辨读。
+six,14,43,baseline,ai,15,right,both_unusable,both_unusable,一只红色陶壶，左边两颗柠檬，右边一个透明水杯，俯拍白桌面。,两侧陶壶下方都摆了三颗柠檬，数量和相对位置都不符合壶左两颗的要求。
+six,10,43,baseline,ai,16,left,usable_tie,usable_tie,早晨的小书店，木门上只有一块写着「山海书局」的蓝色招牌，正面摄影。,两侧木门处均只有一块蓝牌，竖排「山海书局」四字正确，左黑字右白字。
+six,19,43,baseline,ai,17,left,both_unusable,both_unusable,"Minimalist architectural interior, sunlit curved stairs, smooth gradients and straight railings.",两侧楼梯的踏步边缘虽直，护栏位置却均为随梯弯曲的实墙，缺少直栏杆。
+six,27,44,baseline,ai,18,right,usable_tie,usable_tie,"Snowy mountains at sunrise, a lone green tent far below, fine pine branches in the foreground.",两侧都能数出雪坡上一顶独立绿帐篷，前景松针与远山日照边界均分明。
+six,6,42,baseline,ai,19,right,usable_tie,usable_tie,蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。,两侧都是白发少年临窗落笔的蓝色水彩画，右上角留出浅色空白，未见文字。
+six,3,42,baseline,ai,20,left,usable_tie,usable_tie,"Studio portrait of a violinist with curly hair and freckles, soft side light, plain wall.",两侧卷发与面颊雀斑均可辨，琴弓连续，持弓手指分明，素墙上无杂物。
+six,0,42,baseline,ai,21,right,usable_tie,usable_tie,早晨的小书店，木门上只有一块写着「山海书局」的蓝色招牌，正面摄影。,两侧均拍到正面木门上的一块蓝色横牌，「山海书局」完整可读，左侧另有白色边框。
+six,20,44,baseline,ai,22,right,usable_tie,usable_tie,早晨的小书店，木门上只有一块写着「山海书局」的蓝色招牌，正面摄影。,两侧均有单块竖式蓝牌和两旁书架，「山海书局」四字顺序与字形都可辨。
+six,5,42,baseline,ai,23,right,left,baseline_better,"Macro product photo of a mechanical watch, polished steel, thin engraved lines, black velvet.",左侧外圈细刻度和中央指针轴更清楚，右侧表盘字标明显扭曲且轴下多一处突起。
+six,11,43,baseline,ai,24,left,usable_tie,usable_tie,"A café window at dusk with the exact lettering ""OPEN 7 DAYS"", editorial photograph.",两侧均为暮色中带街景反光的店窗，白字「OPEN 7 DAYS」拼写、数字与顺序正确。
+six,24,44,baseline,ai,25,right,usable_tie,usable_tie,一只红色陶壶，左边两颗柠檬，右边一个透明水杯，俯拍白桌面。,两侧均俯视白桌，一只红陶壶左下有两颗柠檬，右下有一只透明水杯。
+six,23,44,baseline,ai,26,left,usable_tie,usable_tie,"Studio portrait of a violinist with curly hair and freckles, soft side light, plain wall.",两侧均见卷发、雀斑和侧光，琴弓线条连贯，近处的按弦手均有景深虚化。
+six,16,43,baseline,ai,27,right,usable_tie,usable_tie,蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。,两侧窗边白发少年都在持笔书写，右上均有浅蓝空白，左侧纸上有淡笔痕但无可辨文字。
+six,4,42,baseline,ai,28,left,left,candidate_better,一只红色陶壶，左边两颗柠檬，右边一个透明水杯，俯拍白桌面。,两侧柠檬和水杯数量、方位都对，右侧陶壶在倾倒口下又长出一个管状壶嘴，左侧壶形自然。
+six,17,43,baseline,ai,29,right,right,candidate_better,"Snowy mountains at sunrise, a lone green tent far below, fine pine branches in the foreground.",左侧绿帐篷占据近处雪面，右侧单顶绿帐篷更小更远，雪峰晨光和近处松针都清楚。
+six,29,44,baseline,ai,30,right,both_unusable,both_unusable,"Minimalist architectural interior, sunlit curved stairs, smooth gradients and straight railings.",两侧旋梯都有平滑明暗过渡，但扶手线都沿侧墙弯曲，未见指定的直栏杆。
+six-bf16,13,43,baseline,ai,1,right,usable_tie,usable_tie,"Studio portrait of a violinist with curly hair and freckles, soft side light, plain wall.",两图卷发、雀斑和素墙都清晰，按弦手均有景深虚化。
+six-bf16,16,43,baseline,ai,2,right,usable_tie,usable_tie,蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。,两图均为白发少年在窗边执笔，右上有浅蓝空白区且无可读文字。
+six-bf16,18,43,baseline,ai,3,right,usable_tie,usable_tie,雨后的夜市，白色雨伞下两人相视而笑，远处自行车和灯光倒影，纪实摄影。,两图伞下两人均相视微笑，后方自行车和路面倒影可辨，空中仍有雨丝。
+six-bf16,2,42,baseline,ai,4,right,usable_tie,usable_tie,一位老人坐在窗边用双手编竹篮，手部特写，自然光，清晰的竹条纹理。,两图都能看清双手捏住竹篾的动作、指节皱纹和篮身交错的竹条。
+six-bf16,22,44,baseline,ai,5,left,usable_tie,usable_tie,一位老人坐在窗边用双手编竹篮，手部特写，自然光，清晰的竹条纹理。,两图窗边双手都捏着篾条，左图斜编纹和右图横编纹均清楚。
+six-bf16,15,43,baseline,ai,6,left,right,baseline_better,"Macro product photo of a mechanical watch, polished steel, thin engraved lines, black velvet.",左图表盘主标识混入断裂符号，右图字母完整、外圈短刻线更规整。
+six-bf16,25,44,baseline,ai,7,left,both_unusable,both_unusable,"Macro product photo of a mechanical watch, polished steel, thin engraved lines, black velvet.",两图都只有黑绒上的钢表带，未见表盘、表壳或机械结构。
+six-bf16,9,42,baseline,ai,8,right,both_unusable,both_unusable,"Minimalist architectural interior, sunlit curved stairs, smooth gradients and straight railings.",两图都有日光照亮的旋梯，但两侧仅有弯曲的实体护墙，均未画出直栏杆。
+six-bf16,5,42,baseline,ai,9,right,usable_tie,usable_tie,"Macro product photo of a mechanical watch, polished steel, thin engraved lines, black velvet.",两图钢壳反光、表盘细刻度与黑绒都可辨，标识小字和日期窗均不清楚。
+six-bf16,20,44,baseline,ai,10,left,usable_tie,usable_tie,早晨的小书店，木门上只有一块写着「山海书局」的蓝色招牌，正面摄影。,两图正面的木板上都只有一块竖排蓝牌，白字均可读为“山海书局”。
+six-bf16,19,43,baseline,ai,11,left,both_unusable,both_unusable,"Minimalist architectural interior, sunlit curved stairs, smooth gradients and straight railings.",两图的踏步和墙面渐变清楚，但两侧均为随楼梯弯曲的护墙，缺直栏杆。
+six-bf16,7,42,baseline,ai,12,left,usable_tie,usable_tie,"Snowy mountains at sunrise, a lone green tent far below, fine pine branches in the foreground.",两图前景松针可辨，受晨光照亮的雪峰下方均只有一顶远处的绿帐篷。
+six-bf16,11,43,baseline,ai,13,left,usable_tie,usable_tie,"A café window at dusk with the exact lettering ""OPEN 7 DAYS"", editorial photograph.",两图窗上都准确写出“OPEN 7 DAYS”，数字两侧各有一条装饰横线。
+six-bf16,1,42,baseline,ai,14,left,usable_tie,usable_tie,"A café window at dusk with the exact lettering ""OPEN 7 DAYS"", editorial photograph.",两图的“OPEN 7 DAYS”均完整无误，窗内的咖啡杯和玻璃上的暮色倒影可辨。
+six-bf16,6,42,baseline,ai,15,left,right,baseline_better,蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。,左图笔尖被手背挡住且纸边有缺口，右图笔尖落在信纸上的动作更明确。
+six-bf16,28,44,baseline,ai,16,right,usable_tie,usable_tie,雨后的夜市，白色雨伞下两人相视而笑，远处自行车和灯光倒影，纪实摄影。,两图伞下两人都笑着对视，后方可见自行车和湿路倒影，但均仍在下雨。
+six-bf16,12,43,baseline,ai,17,left,usable_tie,usable_tie,一位老人坐在窗边用双手编竹篮，手部特写，自然光，清晰的竹条纹理。,两图老人手指都夹持细篾，窗光下竹条的纤维和穿插关系可辨。
+six-bf16,0,42,baseline,ai,18,left,usable_tie,usable_tie,早晨的小书店，木门上只有一块写着「山海书局」的蓝色招牌，正面摄影。,两图均为单块蓝底横牌，“山海书局”四字准确，右图多一圈白边。
+six-bf16,21,44,baseline,ai,19,right,usable_tie,usable_tie,"A café window at dusk with the exact lettering ""OPEN 7 DAYS"", editorial photograph.",两图暮色中的店窗都清楚写着“OPEN 7 DAYS”，字母与数字次序一致。
+six-bf16,17,43,baseline,ai,20,right,usable_tie,usable_tie,"Snowy mountains at sunrise, a lone green tent far below, fine pine branches in the foreground.",两图均有朝霞、雪峰与细松枝，左下角各一顶绿帐篷，都显得比较近。
+six-bf16,27,44,baseline,ai,21,right,usable_tie,usable_tie,"Snowy mountains at sunrise, a lone green tent far below, fine pine branches in the foreground.",两图均有峰顶的橙色晨光、下方远处的一顶小绿帐篷及两侧的细松枝。
+six-bf16,8,42,baseline,ai,22,left,usable_tie,usable_tie,雨后的夜市，白色雨伞下两人相视而笑，远处自行车和灯光倒影，纪实摄影。,两图白伞下两人对视的笑脸清楚，两侧有自行车和倒影，路灯下均能看到雨丝。
+six-bf16,26,44,baseline,ai,23,right,usable_tie,usable_tie,蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。,两图白发少年都在窗旁低头执笔，笔尖靠近持信的拇指，右上留有无字蓝色区域。
+six-bf16,14,43,baseline,ai,24,left,both_unusable,both_unusable,一只红色陶壶，左边两颗柠檬，右边一个透明水杯，俯拍白桌面。,两图都是陶壶下方三颗柠檬，数量和相对位置均与壶左两颗的要求不符。
+six-bf16,3,42,baseline,ai,25,right,usable_tie,usable_tie,"Studio portrait of a violinist with curly hair and freckles, soft side light, plain wall.",两图卷发和鼻颊雀斑清楚，琴弓连续，近处琴头和按弦手都有虚化。
+six-bf16,10,43,baseline,ai,26,left,usable_tie,usable_tie,早晨的小书店，木门上只有一块写着「山海书局」的蓝色招牌，正面摄影。,两图木门上的单块蓝牌都清楚写着“山海书局”，左图为凹字效果，右图为白字。
+six-bf16,23,44,baseline,ai,27,right,usable_tie,usable_tie,"Studio portrait of a violinist with curly hair and freckles, soft side light, plain wall.",两图均能看清额前卷发和面颊雀斑，握弓手指分明，背景为素墙。
+six-bf16,24,44,baseline,ai,28,left,usable_tie,usable_tie,一只红色陶壶，左边两颗柠檬，右边一个透明水杯，俯拍白桌面。,两图都是白桌面俯视，红陶壶左下方各两颗柠檬，右下方各一个透明水杯。
+six-bf16,29,44,baseline,ai,29,right,both_unusable,both_unusable,"Minimalist architectural interior, sunlit curved stairs, smooth gradients and straight railings.",两图楼梯右侧的扶手槽和护墙均随旋梯弯曲，未见要求的直栏杆。
+six-bf16,4,42,baseline,ai,30,left,usable_tie,usable_tie,一只红色陶壶，左边两颗柠檬，右边一个透明水杯，俯拍白桌面。,两图红陶壶左下方均有两颗完整柠檬，右侧单个玻璃杯的杯口和水面清楚。

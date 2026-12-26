@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Z-Image Lab · 图像盲评</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#19242e;background:#f5f6f7}
+body{max-width:1160px;margin:0 auto;padding:16px}
+header,nav,.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+header{letter-spacing:.05em;font-weight:650}progress{accent-color:#075f54;width:100%;height:6px}
+h1,h2{font-size:1.3rem;line-height:1.4;margin:.6em 0}
+p{margin:.5em 0}small{color:#586873}figure{margin:0;min-width:0}
+#images{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+img{display:block;width:100%;height:min(47vw,54vh);object-fit:contain;cursor:zoom-in;background:#e8ebee;border-radius:6px}
+figcaption{text-align:center;color:#586873}
+button{background:white;border:1px solid #cad4da;border-radius:6px;padding:10px 18px;color:inherit;font:inherit;cursor:pointer}
+button:hover{border-color:#075f54}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true],.primary{background:#075f54;color:white}
+nav{margin-top:12px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:left}
+th,td{padding:8px 4px;border-bottom:1px solid #dae0e4}#timings{overflow:auto}table{white-space:nowrap}
+code{display:block;overflow-wrap:anywhere;color:#3f566a;padding:6px 0}#warning{color:#992f13}
+@media(max-width:600px){body{padding:10px}h1{font-size:1.05rem}button{padding:8px;font-size:.9rem}}
+</style>
+<header><span>Z-IMAGE LAB / 图像盲评</span><span id="count"></span></header>
+<progress id="progress"></progress>
+<section id="test">
+<h1 id="prompt"></h1>
+<small id="hint"></small>
+<div id="images">
+<figure><a target="_blank" rel="noopener"><img alt="左图"></a><figcaption>左图</figcaption></figure>
+<figure><a target="_blank" rel="noopener"><img alt="右图"></a><figcaption>右图</figcaption></figure>
+</div>
+<p id="warning" role="alert"></p>
+<div class="row" id="choices">
+<button>左图更好</button><button>相当且可用</button><button>右图更好</button><button>均不可用</button>
+</div>
+<nav><button id="prev">上一组</button><button id="next">下一组</button><button id="finish" class="primary" disabled>完成并揭晓</button></nav>
+<p><small>请核对提示词、文字准确性、手脸细节和构图。点击图片查看原图。每组随机换边，全选后揭晓。刷新会清空本轮选择。</small></p>
+</section>
+<section id="results" hidden>
+<h1>本轮结果</h1>
+<p id="quality"></p>
+<div id="timings"><table><thead><tr><th>版本</th><th>尺寸</th><th>完整请求 P50</th><th>P95</th><th>最慢</th><th>≤ 2 秒</th></tr></thead><tbody></tbody></table></div>
+<p id="verdict"></p>
+<small>仅限本次单请求样本。计时不含模型冷启动。即使没有选出更差的样本，也无法保证所有图片都没有画质损失。</small>
+<h2>运行配置</h2><div id="profiles"></div>
+<button class="primary" id="export">导出 JSON（含逐组选择）</button>
+</section>
+<script>
+"use strict";
+const data = __REPORT__;
+const pairs = data.pairs, total = pairs.length, answers = Array(total).fill(null);
+const el = id => document.getElementById(id);
+const buttons = Array.from(document.querySelectorAll("#choices button"));
+let index = 0;
+function update(){
+  const n = answers.filter(v => v !== null).length;
+  el("progress").max = total; el("progress").value = n;
+  el("count").textContent = "已评 " + n + " / " + total;
+  el("prev").disabled = index === 0;
+  el("next").disabled = index === total - 1;
+  el("finish").disabled = n !== total;
+  buttons.forEach((button,i) => button.setAttribute("aria-pressed", answers[index] === i));
+}
+function show(i){
+  index = i;
+  const item = pairs[i];
+  el("prompt").textContent = item.prompt;
+  el("hint").textContent = "第 " + (i+1) + " 组 · " + item.size + " · seed " + item.seed;
+  el("warning").textContent = "";
+  buttons.forEach(button => button.disabled = true);
+  let loaded = 0;
+  document.querySelectorAll("figure a").forEach((a, side) => {
+    const img = new Image();
+    img.alt = side ? "右图" : "左图";
+    img.onload = () => {
+      if (i === index && ++loaded === 2) buttons.forEach(button => button.disabled = false);
+    };
+    img.onerror = () => {if(i === index) el("warning").textContent = "图片未加载，请检查同目录的 pairs 文件夹。"};
+    a.href = img.src = "pairs/" + i + "-" + side + ".png";
+    a.replaceChildren(img);
+  });
+  update();
+}
+buttons.forEach((button,i) => button.onclick = () => {
+  answers[index] = i;
+  const next = answers.indexOf(null);
+  if(next === -1) update(); else show(next);
+});
+el("prev").onclick = () => show(index - 1);
+el("next").onclick = () => show(index + 1);
+el("finish").onclick = () => {
+  const votes = {baseline:0,candidate:0,tie:0,unusable:0};
+  pairs.forEach((p,i) => {
+    const vote = answers[i];
+    p.vote = vote === 3 ? "unusable" : vote === 1 ? "tie" :
+      vote === p.candidate * 2 ? "candidate" : "baseline";
+    votes[p.vote]++;
+  });
+  data.votes = votes;
+  el("test").hidden = true; el("results").hidden = false;
+  el("quality").textContent = "候选更好 " + votes.candidate + " · 相当且可用 " + votes.tie +
+    " · 基线更好 " + votes.baseline + " · 均不可用 " + votes.unusable;
+  const seconds = t => t.toFixed(4) + " s";
+  for (const [name,run] of [["基线",data.baseline],["候选",data.candidate]]) {
+    for (const [size,s] of Object.entries(run.summary)) {
+      const row = document.querySelector("tbody").insertRow();
+      for(const v of [name,size,seconds(s.p50),seconds(s.p95),seconds(s.max),s.within_2s + "/" + s.runs])
+        row.insertCell().textContent = v;
+    }
+    const profile = document.createElement("code");
+    profile.textContent = name + " · " + Object.entries(run.profile).map(([k,v])=> k+"="+(v??"未知")).join(" · ");
+    el("profiles").append(profile);
+  }
+  const fast = Object.values(data.candidate.summary).every(s => s.within_2s === s.runs);
+  const quality = !votes.baseline && !votes.unusable;
+  const scope = data.baseline.suite && data.candidate.suite && data.baseline.warmup &&
+    data.candidate.warmup && pairs.every(p => p.size === "1024x1024") && total >= 30;
+  el("verdict").textContent = (scope ? "" : "自定义或小样本测试。") +
+    (fast ? "本轮候选每张均在 2 秒内。" : "本轮有候选图片超过 2 秒。") +
+    (quality ? "盲评未发现候选落后或双方不可用的样本。" : "存在基线更好或双方不可用的样本，请逐张检查。");
+  el("export").onclick = () => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+    link.download = "review.json"; link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+};
+show(0);
+</script>
+</html>

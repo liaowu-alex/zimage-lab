@@ -1,0 +1,141 @@
+[简体中文](README.md) · **English**
+
+# Z-Image Lab
+
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.11-EE4C2C?logo=pytorch&logoColor=white)](docs/deploy.md)
+[![RTX 5090](https://img.shields.io/badge/RTX_5090-150_PNGs-527A14?logo=nvidia&logoColor=white)](docs/rtx5090/measurements.csv)
+[![LoRA](https://img.shields.io/badge/LoRA-Z--Image_Base-7556C6)](docs/lora.md)
+
+Run Z-Image locally, train a style LoRA, and compare how precision, compilation and sampling steps affect the same image. Each run saves the prompt and seed so you can repeat the comparison.
+
+**One RTX 5090, native 1024 × 1024.** With Z-Image-Turbo at nine steps, compilation and dynamic FP8 cut median warm latency from **3.044 s to 1.763 s**. At six steps it fell to **1.262 s**. Both FP8 runs returned all 30 images within two seconds.
+
+### One letter, three settings
+
+> Blue watercolor novel cover. A white-haired boy writes a letter by the window. Leave the top right clear. No text.
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| [![A letter by the window · baseline · 43](docs/rtx5090/16-baseline.png)](docs/rtx5090/16-baseline.png) | [![A letter by the window · fp8 · 43](docs/rtx5090/16-fp8.png)](docs/rtx5090/16-fp8.png) | [![A letter by the window · six · 43](docs/rtx5090/16-six.png)](docs/rtx5090/16-six.png) |
+| 3.052 s | 1.778 s | 1.262 s |
+
+Seed `43`. All three leave room for a title. Look at the folded paper in his hand, the pen and the window latch. The six-step image changes the fold and the window frame. Times below each image are **individual requests**. Click to inspect the original PNG. The example below uses the original Chinese prompt.
+
+[20 images across five configurations](docs/rtx5090/README.md) · [150 measurements](docs/rtx5090/measurements.csv) · [90 AI reviews](docs/rtx5090/review.csv) · [Quick start](#quick-start)
+
+## RTX 5090 benchmark
+
+Each configuration ran the same ten English and Chinese prompts with seeds 42, 43 and 44. Once the service was ready, the client sent two warm-up requests followed by 30 timed requests, one at a time. All 150 timed requests succeeded.
+
+| Configuration | P50 (s) | P95 (s) | Max (s) | ≤ 2 s | Peak MiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BF16 · 9 steps · eager | 3.044 | 3.062 | 3.070 | 0/30 | 22,189 |
+| BF16 · 9 steps · compiled | 2.608 | 2.622 | 2.624 | 0/30 | 22,189 |
+| Dynamic FP8 · 9 steps · compiled | 1.763 | 1.778 | 1.779 | 30/30 | 16,387 |
+| BF16 · 6 steps · compiled | 1.821 | 1.830 | 1.831 | 30/30 | 22,189 |
+| Dynamic FP8 · 6 steps · compiled | 1.262 | 1.273 | 1.274 | 30/30 | 16,387 |
+
+**Choosing a configuration**
+
+Start with dynamic FP8 at nine steps to keep the sampling schedule and cut median latency by 42.1%. For quick composition drafts, six-step FP8 saved 58.5%. To keep BF16, try six steps with compilation. All 30 requests in that run also finished within two seconds.
+
+**Timing**
+
+The clock starts when the client sends the local HTTP request and stops when the complete PNG arrives. It includes inference, tiled VAE decoding, PNG encoding and local transfer. Model loading, initial compilation, warm-up, client validation and disk writes are excluded. P50 is the median. P95 is the 29th of 30 sorted times. Peak memory measures PyTorch allocations. Cold starts and concurrent users need separate tests.
+
+**Environment**
+
+One RTX 5090 (32 GB), driver 595.71.05, Python 3.12, PyTorch 2.11.0+cu128, TorchAO 0.17.0+cu128 and Diffusers 0.38.0. Compiled runs used `default`. Upscaling, LoRA and TensorRT were off. [Full verification notes in Chinese](docs/verification.md#rtx-5090-单卡实测)
+
+## What changes in the image?
+
+### Bookstore sign · Seed 42
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| [![Bookstore sign · baseline · 42](docs/rtx5090/00-baseline.png)](docs/rtx5090/00-baseline.png) | [![Bookstore sign · fp8 · 42](docs/rtx5090/00-fp8.png)](docs/rtx5090/00-fp8.png) | [![Bookstore sign · six · 42](docs/rtx5090/00-six.png)](docs/rtx5090/00-six.png) |
+| 3.030 s | 1.747 s | 1.253 s |
+
+All three signs correctly read 山海书局. Zoom in on the edges of the sign. The thin white border disappears at six steps.
+
+### Mechanical watch · Seed 43
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| [![Mechanical watch · baseline · 43](docs/rtx5090/15-baseline.png)](docs/rtx5090/15-baseline.png) | [![Mechanical watch · fp8 · 43](docs/rtx5090/15-fp8.png)](docs/rtx5090/15-fp8.png) | [![Mechanical watch · six · 43](docs/rtx5090/15-six.png)](docs/rtx5090/15-six.png) |
+| 3.039 s | 1.761 s | 1.255 s |
+
+Look at the lettering on the dial. The letters are easier to distinguish in the baseline, while strokes merge in both FP8 images. For product shots, check small type and minute marks against the nine-step BF16 reference.
+
+The [teapot comparison](docs/rtx5090/README.md#红壶与柠檬--teapot-and-lemons--seed-43) shows a different failure. The prompt asks for two lemons to the left of the pot. The baseline and all three candidates under two seconds drew three. Changing precision alone may leave a counting error intact.
+
+### Blind pair review
+
+Each of the three configurations that met the latency target was paired with the nine-step BF16 baseline. An AI reviewer saw only the prompt and the two original images in randomized left/right order. Each pair received one vote before the settings were revealed.
+
+| Compared with eager BF16 at 9 steps | Candidate wins | Usable tie | Baseline wins | Both unusable |
+| --- | ---: | ---: | ---: | ---: |
+| FP8 · 9 steps | 2 | 22 | 3 | 3 |
+| BF16 · 6 steps | 0 | 23 | 2 | 5 |
+| FP8 · 6 steps | 2 | 19 | 4 | 5 |
+
+These are **preliminary AI judgments**. Human review is still pending. Criteria can drift between sets, so the vote totals should not be used to rank configurations. None passed the [strict quality checks](docs/benchmark.md#5-如实报告结论).
+
+## Quick start
+
+Use Linux, Python 3.11 or 3.12 and an NVIDIA GPU with native BF16 support. This example uses the CUDA 12.8 build of PyTorch and the exact prompt from the watercolor comparison. If you already have the [Turbo weights](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo), set `ZIMAGE_MODEL_DIR` to the parent of `zimage-turbo` and skip the download.
+
+```bash
+git clone https://github.com/liaowu-alex/zimage-lab.git
+cd zimage-lab
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -e .
+hf download Tongyi-MAI/Z-Image-Turbo --local-dir models/zimage-turbo
+python -m zimage doctor
+python -m zimage generate --width 1024 --height 1024 --steps 9 --seed 43 \
+  --output runs/cover.png \
+  --prompt '蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。'
+```
+
+Open `runs/cover.png` for the image and `runs/cover.json` for the settings. This command loads the model, renders once and exits. Use a fresh filename for each run. For warm latency, run the experiment below.
+
+## Reproduce all five configurations
+
+Use the same virtual environment on an idle Linux GPU host. The runner adds the nine-step BF16 baseline automatically and starts a fresh local service for each configuration. Omit `--run` to preview the plan.
+
+```bash
+python -m pip install 'torchao==0.17.0+cu128' --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -e '.[serve,bench,fp8]'
+python -m zimage doctor --serve
+OMP_NUM_THREADS=4 TORCHINDUCTOR_COMPILE_THREADS=4 TOKENIZERS_PARALLELISM=false \
+  python -m zimage experiment --profiles compiled fp8 six six-bf16 \
+  --compile default --run --ready-timeout 950 --out runs/5090
+```
+
+Read `runs/5090/summary.json` for timings. Open `runs/5090/review-fp8/index.html` in a browser to pick images before revealing the FP8 side. Choose a new output directory for each run. In an earlier trial, `reduce-overhead` failed when a later CUDA Graphs run overwrote an output tensor. The table reports the repeat trial on a single host with `default` compilation.
+
+### Serve nine-step FP8
+
+After the experiment exits, run the following command with the same dependencies. Wait for warm-up, then send requests with `"steps": 9` to `http://127.0.0.1:2028/generate`. [Example request](使用文档.md#调用-api)
+
+```bash
+ZIMAGE_ATTENTION=sdpa ZIMAGE_VAE_TILING=1 OMP_NUM_THREADS=4 TORCHINDUCTOR_COMPILE_THREADS=4 \
+  python -m zimage serve --model zimage-turbo --precision fp8-dynamic --compile default
+```
+
+## Guides
+
+| Task | Detailed guides in Chinese |
+| --- | --- |
+| Deployment | [Local models and generation](docs/deploy.md) · [HTTP API](使用文档.md) |
+| Quantization | [BF16, dynamic FP8, pre-quantized FP8 and GGUF](docs/quantization.md) |
+| Fine-tuning | [Train a Z-Image Base style LoRA on your illustrations](docs/lora.md) |
+| Acceleration | [Compare compilation, precision, fewer steps and two-step distillation](docs/acceleration.md) |
+| Evaluation | [Review matched images and report latency and failures](docs/benchmark.md) |
+
+The repository includes benchmark prompts and selected original images. Download model weights separately. The Turbo results above do not cover Base LoRA training or two-step NitroFusion2 inference.
+
+[Changelog](CHANGELOG.md) · [Z-Image](https://github.com/Tongyi-MAI/Z-Image) · [Diffusers](https://github.com/huggingface/diffusers) · [Third-party notices](THIRD_PARTY_NOTICES.md)
