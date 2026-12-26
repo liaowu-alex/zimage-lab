@@ -15,7 +15,7 @@ On one RTX 5090, compilation and dynamic FP8 cut median latency from **3.044 s t
 
 [Optimizations](#what-we-changed) · [Performance](#rtx-5090-benchmark) · [Sample images](#what-changes-in-the-image) · [Other GPUs](#what-to-expect-on-other-gpus) · [Run locally](#run-on-your-gpu)
 
-## Watercolor · A letter by the window · Seed 43
+## Our RTX 5090 test · Watercolor · A letter by the window · Seed 43
 
 > Blue watercolor novel cover. A white-haired boy writes a letter by the window. Leave the top right clear. No text.
 
@@ -125,19 +125,54 @@ These 90 votes help flag defects for human review. They do not directly compare 
 
 ## What to expect on other GPUs
 
-Only the RTX 5090 has completed the full five-way test with this version. The figures below are **historical and third-party results** for the same model at 1024 × 1024. Compare timings only within the same test setup.
+**We tested the current release on one RTX 5090 with 32 GB of VRAM.** At 1024 × 1024 and nine steps, median latency fell from **3.044 s** with eager BF16 to **1.763 s** with compiled dynamic FP8. We timed both from the local HTTP request to receipt of the complete PNG. [All five configurations](#rtx-5090-benchmark) · [150 originals and per-image timings](docs/rtx5090/)
 
-| GPU | Source and configuration | Reported time per image |
-| --- | --- | --- |
-| RTX 4090 | [Earlier v1.2.0 notes](docs/verification.md#其他显卡的记录), Turbo FP8 | About 5.8 s at 8 steps and 4.7 s at 6 steps |
-| RTX 3090 24 GiB | [InsiderLLM](https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/), ComfyUI, BF16, 8 steps | Median of three warm runs, 7.2 s |
-| RTX 3060 12 GiB | [Same benchmark](https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/), BF16, 8 steps, some weights streamed from system RAM | Median of three warm runs, 19.4 s |
-| RTX 5080 16 GB | [ComfyUI precision comparison and matched images](https://spareilleux.github.io/learn/comfyui/08-recent-models-quantization/), 8 steps | Two warm BF16 runs took 8.72 / 5.93 s. An INT8 network with a mixed FP8 text encoder took 3.03 / 3.05 s. |
+**Earlier project results**　The [v1.2.0 notes](docs/verification.md#其他显卡的记录) report about 5.8 s at eight steps and 4.7 s at six steps on an RTX 4090 with FP8 at 1024 × 1024. The notes include no original images or per-request timings. We have yet to retest the current release on a 4090.
 
-The 3090 and 3060 tests reused the encoded prompt. In the 5080 examples, BF16 and INT8 produced similar metronomes, while NVFP4 changed the size of the metronome and objects in the background. Different memory management and timing boundaries make these runs unsuitable for predicting this project's speed or output quality.
+### Independent benchmarks · Z-Image-Turbo
 
-- **Around 24 GiB**　Check [CUDA compute capability](https://developer.nvidia.com/cuda/gpus). This dynamic FP8 path requires 8.9 or higher. Try nine-step FP8 on a 4090 and BF16 on a 3090. Test a single image before starting the service. A slower card mainly changes how long you wait. If you change precision, resolution or steps to fit available memory, check image quality again.
-- **16 GiB or less**　The measured FP8 request peak was 16,387 MiB, already above the 16,384 MiB available on a 16 GiB card before driver overhead and other processes. Try the 768-pixel probe below. If loading the weights fails, fewer steps will not help. Test [GGUF](docs/quantization.md#gguf) separately or use a GPU with more memory.
+For a visual comparison, see Comfy Workflow’s [same-prompt, same-seed examples](https://www.youtube.com/watch?v=ALEDES9IkOs&t=182s) and [timings across three cards](https://www.youtube.com/watch?v=ALEDES9IkOs&t=194s). At 1024 × 1024 and eight steps, the author reports roughly 21 s on the 3060, 3.8 s on the 4090 and 2.9 s on the 5090 after warm-up.
+
+The independent tests below used 1024 × 1024 except on the 4060. Compare times within each study. Precision, memory management and timing boundaries vary across sources.
+
+| GPU | Test setup | Time per image | Source |
+| --- | --- | --- | --- |
+| RTX 4090 · 24 GB | BF16, 9 steps, text encoding through VAE decode to an in-memory image | **4.50 s**, median of 3 runs with 10 timed images each | [ModelsThatRun · 14 examples](https://modelsthatrun.dev/models/z-image/) |
+| RTX 3090 · 24 GB | ComfyUI, BF16, 8 steps, cached prompt encoding | **7.2 s**, median of 3 warm runs | [InsiderLLM](https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/) |
+| RTX 3060 · 12 GB | Same setup, with some weights streamed from system RAM | **19.4 s**, median of 3 warm runs | [InsiderLLM](https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/) |
+| RTX 3060 · 12 GB | INT8 ConvRot, 9 steps, CFG 1, seed 42 | **21.6 s** mean | [MediaPixel · portraits, street scenes and products](https://games.mediapixel.kr/blog/qwen-image-2-1-vs-image-models-rtx-3060-12gb) |
+| RTX 4060 · 8 GB | **784 × 1296**, 9 steps, CFG 2.5, 5 images per FP8 mode | **43.3 s** mean with E4M3FN, **30.8 s** with fast | [rehiro · portrait format](https://note.com/re_76enree4/n/ndc309cc95038) |
+| RTX 2060 · 6 GB | ComfyUI, 32 GB system RAM, two sets of weights | About **48.7–50.4 s** with BF16 weights, **36.4–38.1 s** with Q4_K_M | [Low VRAM Lab · sample from each format](https://note.com/lowvramlab/n/n2564b6aa5b8f) |
+| RTX 5080 · 16 GB | ComfyUI, 8 steps, 2 warm runs per configuration | BF16 took 8.72 / 5.93 s. INT8 with a mixed FP8 text encoder took 3.03 / 3.05 s. | [spareilleux · same-seed comparison](https://spareilleux.github.io/learn/comfyui/08-recent-models-quantization/) |
+
+In the [14 examples from the 4090](https://modelsthatrun.dev/models/z-image/), the watercolor lighthouse shows the texture of the paper, but the watch has an invented brand name despite a request for a plain dial. For product shots, check every letter.
+
+### Independent samples · The fisherman on a 3060 and a 3090
+
+Compare cell **A7** in each sheet. Both thumbnails show nearly the same composition, with a fisherman mending a net and a blue boat to his left. The sheets show the first timed image for each configuration. The table reports the median of three runs.
+
+| [RTX 3060](https://github.com/msb-msb/insiderllm-bench-results/tree/bb1ae067d7ef8c942c1ef6e0265216ae474130a6/image-gen-comfyui-2026-11/rushuna-2026-12-01) · Row 4, column 1 | [RTX 3090](https://github.com/msb-msb/insiderllm-bench-results/tree/bb1ae067d7ef8c942c1ef6e0265216ae474130a6/image-gen-comfyui-2026-11/tamanna-2026-11-30) · Row 4, column 4 |
+| :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/msb-msb/insiderllm-bench-results@bb1ae067d7ef8c942c1ef6e0265216ae474130a6/image-gen-comfyui-2026-11/rushuna-2026-12-01/contact-sheet-scored0.png" alt="InsiderLLM RTX 3060 contact sheet with Z-Image-Turbo in cell A7" width="440"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/msb-msb/insiderllm-bench-results@bb1ae067d7ef8c942c1ef6e0265216ae474130a6/image-gen-comfyui-2026-11/tamanna-2026-11-30/contact-sheet-scored0.png" alt="InsiderLLM RTX 3090 contact sheet with Z-Image-Turbo in cell A7" width="440"></picture> |
+
+<sub>Unmodified contact sheets by <a href="https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/">InsiderLLM</a> · <a href="https://github.com/msb-msb/insiderllm-bench-results/tree/bb1ae067d7ef8c942c1ef6e0265216ae474130a6/image-gen-comfyui-2026-11">Original records</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</sub>
+
+### Community examples · Three styles
+
+These images come from a separate Z-Image-Turbo collection. They illustrate different styles and were never part of the benchmarks or our blind review.
+
+| [Steampunk · Mechanical fish](https://github.com/camenduru/awesome-z-image-turbo#cases-64) | [Ad design · Coffee bean planet](https://github.com/camenduru/awesome-z-image-turbo#cases-100) | [Film photography · Floating island](https://github.com/camenduru/awesome-z-image-turbo#cases-30) |
+| :---: | :---: | :---: |
+| <picture><img src="https://github.com/user-attachments/assets/bdda207a-9751-428c-a2ed-fd214efec8fd" alt="Steampunk mechanical fish with brass gears" width="300"></picture> | <picture><img src="https://github.com/user-attachments/assets/a2ccbace-ecc2-48a0-9453-d437953079e4" alt="Coffee bean planet with hand-drawn details" width="300"></picture> | <picture><img src="https://github.com/user-attachments/assets/bc214ea5-f6bf-4a48-83be-1f051139919a" alt="A floating city above the clouds in a film-style image" width="300"></picture> |
+| Inspect the gears and brass texture | Look at how the drawing meets the coffee bean | Compare the layers of buildings and clouds |
+
+<sub>Images © 2025 <a href="https://github.com/camenduru">@camenduru</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, unmodified. Prompts from left to right by <a href="https://github.com/f-is-h">@f-is-h</a>, <a href="https://x.com/azed_ai">@azed_ai</a> and <a href="https://x.com/dotey">@dotey</a>.</sub>
+
+### Can I run this on my GPU?
+
+- **RTX 4090 / 3090**　The main engine requires native BF16. Dynamic FP8 also requires [compute capability](https://developer.nvidia.com/cuda/gpus) 8.9 or higher. Try nine-step dynamic FP8 on the 4090 or BF16 on the 3090. Check that a single image fits before starting the service.
+- **16 GB or less**　Our dynamic FP8 run peaked at 16,387 MiB, slightly above 16 GiB before driver overhead. The public 3060 and 4060 results depend on their respective workflows. On cards with native BF16, try the 768-pixel probe below or evaluate [GGUF](docs/quantization.md#gguf) separately. Reducing steps cannot fix an out-of-memory error while loading weights.
+- **RTX 2060**　BF16 in the public test describes the weight format. The 2060 lacks native BF16 and fails this project's [main engine check](app/inference.py). See the ComfyUI example above for a 6 GB workflow.
 
 ## Run on your GPU
 

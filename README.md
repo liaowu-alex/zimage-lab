@@ -15,7 +15,7 @@
 
 [怎么提速](#我们做了哪些优化) · [性能对比](#rtx-5090-实测) · [画质对比](#提速后哪些细节会变) · [显卡怎么选](#换一张显卡会怎样) · [部署与调用](#在自己的显卡上运行)
 
-## 水彩插画 · 窗边的信 · 种子 43
+## RTX 5090 自测 · 水彩插画 · 窗边的信 · 种子 43
 
 > 蓝色水彩小说封面插画，白发少年在窗边写信，右上角留白，不要文字。
 
@@ -123,19 +123,54 @@ BF16 是这里用来对照的 16 位计算精度。动态 FP8 让模型的部分
 
 ## 换一张显卡会怎样
 
-本版完成整套五组测试的显卡只有 RTX 5090。下面是同一模型在其他环境的 **历史记录和外部参考**，分辨率均为 1024 × 1024。只在同一套测试内比较速度。
+**我们在 RTX 5090 32 GB 上实测了当前版本。** 原生 1024 × 1024、九步采样，未编译 BF16 的中位耗时为 **3.044 秒**，编译加动态 FP8 后为 **1.763 秒**。两组都从本机发起请求计时到收齐 PNG。[五组结果](#rtx-5090-实测) · [150 张原图与逐张记录](docs/rtx5090/)
 
-| 显卡 | 数据来源和配置 | 记录的单张耗时 |
-| --- | --- | --- |
-| RTX 4090 | [旧版 v1.2.0 记录](docs/verification.md#其他显卡的记录)，Turbo FP8 | 8 步约 5.8 秒，6 步约 4.7 秒 |
-| RTX 3090 24 GiB | [InsiderLLM](https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/)，ComfyUI，BF16，8 步 | 预热后 3 次的中位数 7.2 秒 |
-| RTX 3060 12 GiB | [同一组测试](https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/)，BF16，8 步，部分权重从系统内存调入 | 预热后 3 次的中位数 19.4 秒 |
-| RTX 5080 16 GB | [ComfyUI 量化实测与同种子样张](https://spareilleux.github.io/learn/comfyui/08-recent-models-quantization/)，8 步 | BF16 两次为 8.72 / 5.93 秒，INT8 网络搭配混合 FP8 文本编码器为 3.03 / 3.05 秒 |
+**项目历史记录**　[旧版 v1.2.0](docs/verification.md#其他显卡的记录) 在 RTX 4090 上使用 FP8，生成一张 1024 × 1024 图片的耗时从八步约 5.8 秒降至六步约 4.7 秒。旧版记录未附逐张计时和原图，本版尚未在 4090 上复测。
 
-3090 和 3060 的测试已缓存提示词编码。5080 的样张里，同一个节拍器在 BF16 和 INT8 下外观接近，换到 NVFP4 后大小和背景物件有变化。不同框架的显存调度和计时范围不同，无法据此推算本项目在这些卡上的速度或画质。
+### 公开测评 · Z-Image-Turbo
 
-- **24 GiB 左右**　先看[显卡计算能力](https://developer.nvidia.com/cuda/gpus)。本项目的动态 FP8 至少需要 8.9，4090 可以先试九步 FP8，3090 走 BF16。先跑单图，确认能装下再启动服务。显卡算得慢，首先影响的是等待时间。为适应显存而换精度、缩尺寸或减少步数时，还要重新检查画面。
-- **16 GiB 或更低**　本轮 FP8 请求峰值 16,387 MiB，已经略高于 16 GiB 的 16,384 MiB，还没算驱动和其他进程。先用下文的 768 单图命令试显存。加载时就失败，降低步数无济于事，可单独评估 [GGUF](docs/quantization.md#gguf) 或改用更大显存的显卡。
+想看同样的画面在不同显卡上差多少，先看 Comfy Workflow 的[同提示词、同种子出图](https://www.youtube.com/watch?v=ALEDES9IkOs&t=182s)和[三卡计时表](https://www.youtube.com/watch?v=ALEDES9IkOs&t=194s)。这组 1024 × 1024、八步测试中，作者报告 3060、4090、5090 预热后每张约需 21、3.8、2.9 秒。
+
+下表来自其他作者。除 4060 外均为 1024 × 1024。各家使用的精度、显存调度和计时范围不同，建议只在同一测评内比较。
+
+| 显卡 | 测试设置 | 单张耗时 | 来源 |
+| --- | --- | --- | --- |
+| RTX 4090 · 24 GB | BF16，9 步，从文本编码到 VAE 解码完成，不含 PNG 编码 | **4.50 秒**，每轮计时 10 张，取 3 轮中位数 | [ModelsThatRun · 14 组样图](https://modelsthatrun.dev/models/z-image/) |
+| RTX 3090 · 24 GB | ComfyUI，BF16，8 步，复用提示词编码 | **7.2 秒**，预热后 3 次中位数 | [InsiderLLM](https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/) |
+| RTX 3060 · 12 GB | 同上，部分权重从系统内存调入 | **19.4 秒**，预热后 3 次中位数 | [InsiderLLM](https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/) |
+| RTX 3060 · 12 GB | INT8 ConvRot，9 步，CFG 1，种子 42 | 平均 **21.6 秒** | [MediaPixel · 人像、街景与商品](https://games.mediapixel.kr/blog/qwen-image-2-1-vs-image-models-rtx-3060-12gb) |
+| RTX 4060 · 8 GB | **784 × 1296**，9 步，CFG 2.5，两种 FP8 各 5 张 | E4M3FN 平均 **43.3 秒**，fast 平均 **30.8 秒** | [rehiro · 竖图对照](https://note.com/re_76enree4/n/ndc309cc95038) |
+| RTX 2060 · 6 GB | ComfyUI，系统内存 32 GB，分别加载两种权重 | BF16 权重约 **48.7–50.4 秒**，Q4_K_M 约 **36.4–38.1 秒** | [Low VRAM Lab · 两种权重的样图](https://note.com/lowvramlab/n/n2564b6aa5b8f) |
+| RTX 5080 · 16 GB | ComfyUI，8 步，预热后各跑 2 次 | BF16 为 8.72 / 5.93 秒，INT8 配混合 FP8 文本编码器为 3.03 / 3.05 秒 | [spareilleux · 同种子量化对照](https://spareilleux.github.io/learn/comfyui/08-recent-models-quantization/) |
+
+在 [4090 的 14 组样图](https://modelsthatrun.dev/models/z-image/)里，水彩灯塔能看出纸张纹理，但要求无品牌的表盘多出了一行虚构字标。做商品图时，除了看速度，也要逐字核对。
+
+### 公开测评样图 · 3060 和 3090 上的渔夫
+
+对比两张图表的 **A7** 格。渔夫低头补网，左边停着蓝色小船。两张缩略图的构图很接近。图表展示各配置首次正式计时的结果，表中耗时取三次中位数。
+
+| [RTX 3060](https://github.com/msb-msb/insiderllm-bench-results/tree/bb1ae067d7ef8c942c1ef6e0265216ae474130a6/image-gen-comfyui-2026-11/rushuna-2026-12-01) · 第 4 行第 1 格 | [RTX 3090](https://github.com/msb-msb/insiderllm-bench-results/tree/bb1ae067d7ef8c942c1ef6e0265216ae474130a6/image-gen-comfyui-2026-11/tamanna-2026-11-30) · 第 4 行第 4 格 |
+| :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/msb-msb/insiderllm-bench-results@bb1ae067d7ef8c942c1ef6e0265216ae474130a6/image-gen-comfyui-2026-11/rushuna-2026-12-01/contact-sheet-scored0.png" alt="InsiderLLM 的 3060 测试图表，A7 为 Z-Image-Turbo" width="440"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/msb-msb/insiderllm-bench-results@bb1ae067d7ef8c942c1ef6e0265216ae474130a6/image-gen-comfyui-2026-11/tamanna-2026-11-30/contact-sheet-scored0.png" alt="InsiderLLM 的 3090 测试图表，A7 为 Z-Image-Turbo" width="440"></picture> |
+
+<sub>图表来自 <a href="https://insiderllm.com/guides/best-photorealism-checkpoints-local-image-generation/">InsiderLLM</a> · <a href="https://github.com/msb-msb/insiderllm-bench-results/tree/bb1ae067d7ef8c942c1ef6e0265216ae474130a6/image-gen-comfyui-2026-11">原始测试记录</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，原图未修改。</sub>
+
+### 社区样图 · 三种风格
+
+这三张图来自独立的 Z-Image-Turbo 作品集。它们展示不同的画风，不参与上表测速或本项目的盲评。
+
+| [蒸汽朋克 · 机械鱼](https://github.com/camenduru/awesome-z-image-turbo#cases-64) | [创意广告 · 咖啡豆星球](https://github.com/camenduru/awesome-z-image-turbo#cases-100) | [胶片风景 · 浮空岛](https://github.com/camenduru/awesome-z-image-turbo#cases-30) |
+| :---: | :---: | :---: |
+| <picture><img src="https://github.com/user-attachments/assets/bdda207a-9751-428c-a2ed-fd214efec8fd" alt="蒸汽朋克机械鱼，观察黄铜和齿轮细节" width="300"></picture> | <picture><img src="https://github.com/user-attachments/assets/a2ccbace-ecc2-48a0-9453-d437953079e4" alt="咖啡豆星球创意广告，观察实物与手绘线条" width="300"></picture> | <picture><img src="https://github.com/user-attachments/assets/bc214ea5-f6bf-4a48-83be-1f051139919a" alt="胶片风浮空岛，观察云层和建筑轮廓" width="300"></picture> |
+| 看齿轮与黄铜纹理 | 看实物与手绘线条的衔接 | 看远处建筑与云层的层次 |
+
+<sub>图片 © 2025 <a href="https://github.com/camenduru">@camenduru</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>，原图未修改。提示词从左到右由 <a href="https://github.com/f-is-h">@f-is-h</a>、<a href="https://x.com/azed_ai">@azed_ai</a>、<a href="https://x.com/dotey">@dotey</a> 提供。</sub>
+
+### 我的显卡能直接运行吗？
+
+- **RTX 4090 / 3090**　主引擎要求原生 BF16，动态 FP8 还要求[计算能力](https://developer.nvidia.com/cuda/gpus)至少为 8.9。4090 可以先试九步动态 FP8，3090 先试 BF16。先跑单图，确认显存够用再启动服务。
+- **16 GB 或更低**　本轮动态 FP8 请求的峰值为 16,387 MiB，已略高于 16 GiB，还没算驱动开销。3060 和 4060 的公开结果依赖各自的工作流。在支持原生 BF16 的卡上可先试下文的 768 单图命令或单独评估 [GGUF](docs/quantization.md#gguf)。若权重加载时就显存不足，减少步数无济于事。
+- **RTX 2060**　公开测评里的 BF16 指权重格式。2060 不支持原生 BF16，无法通过本项目的[主引擎检查](app/inference.py)。想在 6 GB 上尝试，可参考上表的 ComfyUI 方案。
 
 ## 在自己的显卡上运行
 
