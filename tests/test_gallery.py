@@ -7,6 +7,7 @@ import math
 import re
 from collections import Counter
 from pathlib import Path
+from statistics import median
 
 import pytest
 
@@ -85,49 +86,82 @@ def test_homepages_share_gallery_images():
         ]
 
 
+STYLE_MODES = ("baseline", "fp8", "six")
+CARD_4090D = Path("rtx-4090d")
+
+
 @pytest.mark.skipif(
     not STYLES.exists(), reason="Style gallery omitted from this checkout"
 )
-def test_style_gallery_matches_prompts_and_homepages():
+@pytest.mark.parametrize(
+    "folder,device,summary",
+    [
+        (STYLES, "RTX 5090", [(3.075, 0), (1.796, 6), (1.282, 6)]),
+        (STYLES / CARD_4090D, "RTX 4090 D", [(5.183, 0), (2.753, 0), (1.959, 5)]),
+    ],
+)
+def test_style_gallery_matches_prompts_and_timings(folder, device, summary):
+    # Both cards must match the same six prompts, indices, seed and three profiles.
+    environment = (folder / "environment.txt").read_text(encoding="utf-8")
+    assert f"NVIDIA GeForce {device}" in environment.splitlines()
     prompts = json.loads(
         (ROOT / "scripts/style_prompts.json").read_text(encoding="utf-8")
     )
-    with (STYLES / "measurements.csv").open(encoding="utf-8-sig", newline="") as src:
+    with (folder / "measurements.csv").open(encoding="utf-8-sig", newline="") as src:
         rows = list(csv.DictReader(src))
     data = {(int(r["sample_index"]), r["mode"]): r for r in rows}
     assert len(data) == len(rows) == 18
-    groups = []
-    for index in range(6):
-        group = []
-        for mode in ("baseline", "fp8", "six"):
+    expected = set()
+    for mode, (p50, hits) in zip(STYLE_MODES, summary, strict=True):
+        times = []
+        for index in range(6):
             row = data[index, mode]
-            image = STYLES / f"{index:02d}-{mode}.png"
+            image = folder / f"{index:02d}-{mode}.png"
+            expected.add(image)
             assert row["seed"] == "42" and row["prompt"] == prompts[index], image
             actual = row["steps"], row["precision"], row["compile_mode"]
             assert actual == PROFILES[mode], image
             seconds = float(row["http_seconds"])
             assert math.isfinite(seconds) and seconds > 0, image
             assert int(row["within_2s"]) == int(seconds <= 2), image
+            times.append(seconds)
             assert image.is_file() and not image.is_symlink(), image
-            assert (
-                hashlib.sha256(image.read_bytes()).hexdigest() == row["png_sha256"]
-            ), image
-            group.append(image.name)
-        groups.append(group)
-    expected = [name for group in groups for name in group]
-    assert set(STYLES.rglob("*.png")) == {STYLES / name for name in expected}
+            payload = image.read_bytes()
+            assert payload.startswith(b"\x89PNG\r\n\x1a\n"), image
+            assert payload[16:24] == (1024).to_bytes(4, "big") * 2, image
+            assert hashlib.sha256(payload).hexdigest() == row["png_sha256"], image
+        assert round(median(times), 3) == p50, mode
+        assert sum(t <= 2 for t in times) == hits, mode
+    assert set(folder.glob("*.png")) == expected
 
-    def images(page):
-        text = page.read_text(encoding="utf-8")
-        urls = re.findall(r"""(?:\bsrc=["']|!\[[^\]]*\]\()([^"')\s]+\.png)""", text)
-        return [
-            Path(url).name
-            for url in urls
-            if page.parent == STYLES or "docs/styles/" in url
-        ]
 
-    assert Counter(images(STYLES / "README.md")) == Counter(expected)
-    featured = images(ROOT / "README.md")
-    assert featured == images(ROOT / "README.en.md")
-    assert len(featured) == len(set(featured)) == 6
-    assert featured[:3] in groups and featured[3:] in groups
+def test_style_gallery_and_homepage_pairs():
+    def image_rows(page):
+        rows = []
+        for line in page.read_text(encoding="utf-8").splitlines():
+            urls = re.findall(r"""(?:\bsrc=["']|!\[[^\]]*\]\()([^"')\s]+\.png)""", line)
+            images = [
+                Path(url.split("docs/styles/")[-1])
+                for url in urls
+                if page.parent == STYLES or "docs/styles/" in url
+            ]
+            if images:
+                rows.append(images)
+        return rows
+
+    if STYLES.exists():
+        gallery = image_rows(STYLES / "README.md")
+        assert len(gallery) == 12
+        for index in range(6):
+            names = [Path(f"{index:02d}-{m}.png") for m in STYLE_MODES]
+            pair = gallery[2 * index : 2 * index + 2]
+            assert names in pair
+            assert [CARD_4090D / name for name in names] in pair
+
+    featured = image_rows(ROOT / "README.md")
+    assert featured == image_rows(ROOT / "README.en.md")
+    assert len(featured) == 3
+    assert len({right for left, right in featured}) == 3
+    for left, right in featured:
+        assert re.fullmatch(r"0[0-5]-(baseline|fp8|six)\.png", str(right))
+        assert left == CARD_4090D / right

@@ -5,6 +5,7 @@
 <picture><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&amp;logoColor=white" alt="Python"></picture>
 <picture><img src="https://img.shields.io/badge/PyTorch-2.11-EE4C2C?logo=pytorch&amp;logoColor=white" alt="PyTorch"></picture>
 <picture><img src="https://img.shields.io/badge/RTX_5090-168_PNGs-527A14?logo=nvidia&amp;logoColor=white" alt="RTX 5090"></picture>
+<picture><img src="https://img.shields.io/badge/RTX_4090D-18_PNGs-527A14?logo=nvidia&amp;logoColor=white" alt="RTX 4090D"></picture>
 <picture><img src="https://img.shields.io/badge/LoRA-Z--Image_Base-7556C6" alt="LoRA"></picture>
 
 **Z-Image Lab 是一套在单张 NVIDIA 显卡上部署、加速和评测 [通义 Z-Image](https://github.com/Tongyi-MAI/Z-Image) 的工具。** 创作者可以在本机生成图片，也可以用 [Z-Image Base 训练自己的风格 LoRA](docs/lora.md)。开发者可以通过本地 HTTP 接口把 Z-Image-Turbo 接入产品，用同一批提示词和随机种子测试不同配置，比较等待时间、显存占用和成图细节。
@@ -13,7 +14,9 @@
 
 在单张 RTX 5090 上，开启编译和动态 FP8 后，九步生成的中位耗时从 **3.044 秒降到 1.763 秒**。预热后 30 张全部在两秒内返回。在 AI 盲评的 30 对图片中，FP8 版有 2 张胜出，22 张与原版相当且可用。对细节要求高的成品，仍要逐张复核。
 
-[怎么提速](#我们做了哪些优化) · [性能对比](#rtx-5090-实测) · [画质对比](#提速后哪些细节会变) · [六种画风](docs/styles/) · [显卡怎么选](#换一张显卡会怎样) · [部署与调用](#在自己的显卡上运行)
+另用六种画风对比两张显卡。RTX 4090D 跑 FP8 九步的中位耗时为 **2.753 秒**，六步为 **1.959 秒**。
+
+[怎么提速](#我们做了哪些优化) · [性能对比](#rtx-5090-实测) · [画质对比](#提速后哪些细节会变) · [4090D 与 5090 对比](#rtx-4090d-vs-rtx-5090) · [显卡怎么选](#换一张显卡会怎样) · [部署与调用](#在自己的显卡上运行)
 
 ## RTX 5090 自测 · 水彩插画 · 窗边的信 · 种子 43
 
@@ -121,37 +124,56 @@ BF16 是这里用来对照的 16 位计算精度。动态 FP8 让模型的部分
 
 小提琴手和雨后夜市各有 9 对，全部获评相当且可用。机械表种子 43 的三组对比都由原版胜出。红壶种子 43 要求两颗柠檬，原版和三个候选却都画了三颗。**速度达标，画质仍需验收。** 这 90 票只用来筛查问题，没有直接盲评六步与九步 FP8，也没有一组通过[严格画质门槛](docs/benchmark.md#5-如实报告结论)。[查看盲评记录](docs/rtx5090/review.csv)
 
-## 狐狸信使的六种画风 · RTX 5090 自测
+## RTX 4090D vs RTX 5090
 
-固定种子 `42` 和 1024 × 1024 分辨率，保持狐狸骑车过桥的情节不变，只换画风。每种配置各跑 6 条提示词，每条跑一次。下方为预热后的单次 HTTP 耗时，18 张静帧单独统计，未计入上面的 150 张图或盲评。
+**九步能不能在两秒内出图？** 这次实测中，开启编译和动态 FP8 后，5090 的六张图全部达标，4090D 的六张都超过两秒。把 4090D 调到六步，中位耗时降到 **1.959 秒**，六张里有五张达标，最慢一张用了 2.002 秒。
 
-九步 BF16 的中位耗时是 **3.075 秒**。启用编译和动态 FP8 后，九步降到 **1.796 秒**，六步降到 **1.282 秒**。这 12 张 FP8 图都在两秒内返回，但构图和配饰会变。
+两台机器各用一张卡，分别是 RTX 4090D 24 GB 和 RTX 5090 32 GB。我们让同一只狐狸信使骑车过桥，固定 Z-Image-Turbo、种子 `42` 和原生 1024 × 1024 分辨率。两张卡在每种配置下都跑同一组六条提示词，每条一次。这 36 张单独统计，未计入上面的 150 张或盲评。
 
-### 三维动画
+| 配置 | 显卡 | 中位耗时 | 最快至最慢 | ≤ 2 秒 | 峰值分配显存 |
+|---|---|---:|---:|---:|---:|
+| BF16 · 9 步 | RTX 4090D | **5.183 s** | 5.150–5.193 s | 0/6 | 22,017 MiB |
+| BF16 · 9 步 | RTX 5090 | **3.075 s** | 3.069–3.086 s | 0/6 | 22,190 MiB |
+| FP8 · 9 步 | RTX 4090D | **2.753 s** | 2.656–2.790 s | 0/6 | 16,280 MiB |
+| FP8 · 9 步 | RTX 5090 | **1.796 s** | 1.791–1.803 s | 6/6 | 16,387 MiB |
+| FP8 · 6 步 | RTX 4090D | **1.959 s** | 1.903–2.002 s | 5/6 | 16,280 MiB |
+| FP8 · 6 步 | RTX 5090 | **1.282 s** | 1.274–1.290 s | 6/6 | 16,387 MiB |
 
-| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
-| :---: | :---: | :---: |
-| <picture><img src="docs/styles/01-baseline.png" alt="狐狸信使 · 三维动画 · BF16 · 9 步原版 · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/01-fp8.png" alt="狐狸信使 · 三维动画 · 动态 FP8 · 9 步编译 · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/01-six.png" alt="狐狸信使 · 三维动画 · 动态 FP8 · 6 步编译 · RTX 5090" width="320"></picture> |
-| 3.074 s | 1.795 s | 1.280 s |
+BF16 关闭编译，动态 FP8 使用 `torch.compile` 的 `default` 模式。每组预热两次后，从本机发出 HTTP 请求计时到收齐 PNG。4090D 首次跑 FP8 九步时，从模型加载完成到服务预热结束另用了 **210.3 秒**，未计入表中。
 
-三张图里，狐狸都朝右骑，太阳都在前轮上方。再看耳朵后面，两张九步图里能看到黄色帽带，六步图里帽带消失了。
+[4090D 逐张计时](docs/styles/rtx-4090d/measurements.csv) · [4090D 环境与预热](docs/styles/rtx-4090d/environment.txt) · [5090 逐张计时](docs/styles/measurements.csv) · [5090 环境](docs/styles/environment.txt)
 
-### 水墨动画
+### 黏土定格 · BF16 · 9 步
 
-| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
-| :---: | :---: | :---: |
-| <picture><img src="docs/styles/04-baseline.png" alt="狐狸信使 · 水墨动画 · BF16 · 9 步原版 · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/04-fp8.png" alt="狐狸信使 · 水墨动画 · 动态 FP8 · 9 步编译 · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/04-six.png" alt="狐狸信使 · 水墨动画 · 动态 FP8 · 6 步编译 · RTX 5090" width="320"></picture> |
-| 3.082 s | 1.801 s | 1.287 s |
+| RTX 4090D · 5.184 s | RTX 5090 · 3.069 s |
+| :---: | :---: |
+| <picture><img src="docs/styles/rtx-4090d/02-baseline.png" alt="狐狸信使 · 黏土定格 · BF16 · 9 步 · RTX 4090D" width="420"></picture> | <picture><img src="docs/styles/02-baseline.png" alt="狐狸信使 · 黏土定格 · BF16 · 9 步 · RTX 5090" width="420"></picture> |
 
-两张九步图里，狐狸都向左骑。减到六步后，狐狸改向右骑，灯塔却仍在右岸。做连续镜头时，这个变化值得留意。
+两只狐狸都向左骑。左图的蓝色斜挎包在右图变成了双肩包。
 
-**[查看全部 18 张原图、提示词与逐张耗时 →](docs/styles/)**　赛璐璐、三维动画、黏土定格、分层剪纸、水墨和像素画。
+### 三维动画 · FP8 · 9 步
+
+| RTX 4090D · 2.748 s | RTX 5090 · 1.795 s |
+| :---: | :---: |
+| <picture><img src="docs/styles/rtx-4090d/01-fp8.png" alt="狐狸信使 · 三维动画 · FP8 · 9 步 · RTX 4090D" width="420"></picture> | <picture><img src="docs/styles/01-fp8.png" alt="狐狸信使 · 三维动画 · FP8 · 9 步 · RTX 5090" width="420"></picture> |
+
+两张图的灯塔都在左边。4090D 生成的狐狸朝左，5090 生成的狐狸朝右，前轮上方还能看到落日。
+
+### 水墨动画 · FP8 · 6 步
+
+| RTX 4090D · 1.922 s | RTX 5090 · 1.287 s |
+| :---: | :---: |
+| <picture><img src="docs/styles/rtx-4090d/04-six.png" alt="狐狸信使 · 水墨动画 · FP8 · 6 步 · RTX 4090D" width="420"></picture> | <picture><img src="docs/styles/04-six.png" alt="狐狸信使 · 水墨动画 · FP8 · 6 步 · RTX 5090" width="420"></picture> |
+
+狐狸的骑行方向和灯塔的位置都换了。做连续镜头时，即使固定种子，换机器后也要重新检查构图。
+
+**[查看六种画风的全部 36 张原图、提示词和耗时 →](docs/styles/)**　另有赛璐璐、剪纸和像素画。
 
 ## 换一张显卡会怎样
 
-**我们在 RTX 5090 32 GB 上实测了当前版本。** 原生 1024 × 1024、九步采样，未编译 BF16 的中位耗时为 **3.044 秒**，编译加动态 FP8 后为 **1.763 秒**。两组都从本机发起请求计时到收齐 PNG。[五组结果](#rtx-5090-实测) · [150 张原图与逐张记录](docs/rtx5090/)
+**选卡建议**　如果要保留九步且希望预热后两秒内出图，优先考虑 5090。用 4090D 快速预览时可以试试六步，但要检查画面细节。两台机器的驱动和显存设置有差异，六张样图只能反映这轮测试。
 
-**项目历史记录**　[旧版 v1.2.0](docs/verification.md#其他显卡的记录) 在 RTX 4090 上使用 FP8，生成一张 1024 × 1024 图片的耗时从八步约 5.8 秒降至六步约 4.7 秒。旧版记录未附逐张计时和原图，本版尚未在 4090 上复测。
+**项目历史记录**　[旧版 v1.2.0](docs/verification.md#其他显卡的记录) 在 RTX 4090 上使用 FP8，生成一张 1024 × 1024 图片的耗时从八步约 5.8 秒降至六步约 4.7 秒。旧版记录未附逐张计时和原图，本版尚未完成标准 RTX 4090 的复测，表中的 RTX 4090D 单独统计。
 
 ### 公开测评 · Z-Image-Turbo
 

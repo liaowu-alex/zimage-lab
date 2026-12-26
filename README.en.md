@@ -5,6 +5,7 @@
 <picture><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&amp;logoColor=white" alt="Python"></picture>
 <picture><img src="https://img.shields.io/badge/PyTorch-2.11-EE4C2C?logo=pytorch&amp;logoColor=white" alt="PyTorch"></picture>
 <picture><img src="https://img.shields.io/badge/RTX_5090-168_PNGs-527A14?logo=nvidia&amp;logoColor=white" alt="RTX 5090"></picture>
+<picture><img src="https://img.shields.io/badge/RTX_4090D-18_PNGs-527A14?logo=nvidia&amp;logoColor=white" alt="RTX 4090D"></picture>
 <picture><img src="https://img.shields.io/badge/LoRA-Z--Image_Base-7556C6" alt="LoRA"></picture>
 
 **Z-Image Lab helps creators and developers run, tune and benchmark [Tongyi Z-Image](https://github.com/Tongyi-MAI/Z-Image) on a single NVIDIA GPU.** Generate images locally, [train a style LoRA on Z-Image Base](docs/lora.md), or serve Z-Image-Turbo through a local HTTP API. Replay the same prompts and seeds to see how a change affects latency, memory and image detail.
@@ -13,7 +14,9 @@ A cover designer may try a dozen compositions before choosing one. Saving a seco
 
 On one RTX 5090, compilation and dynamic FP8 cut median latency from **3.044 s to 1.763 s** at nine steps. All 30 requests finished within two seconds after warm-up. In a blind AI review, the FP8 image won two of the 30 pairs and tied in usable quality in 22 more. Check critical details before using a render in production.
 
-[Optimizations](#what-we-changed) · [Performance](#rtx-5090-benchmark) · [Sample images](#what-changes-in-the-image) · [Six styles](docs/styles/) · [Other GPUs](#what-to-expect-on-other-gpus) · [Run locally](#run-on-your-gpu)
+In a separate six-style test, the RTX 4090D took a median of **2.753 s** at nine FP8 steps and **1.959 s** at six.
+
+[Optimizations](#what-we-changed) · [Performance](#rtx-5090-benchmark) · [Sample images](#what-changes-in-the-image) · [4090D vs 5090](#rtx-4090d-vs-rtx-5090) · [Other GPUs](#what-to-expect-on-other-gpus) · [Run locally](#run-on-your-gpu)
 
 ## Our RTX 5090 test · Watercolor · A letter by the window · Seed 43
 
@@ -123,37 +126,56 @@ All nine pairs for the violinist and all nine for the night market were usable t
 
 These 90 votes help flag defects for human review. They do not directly compare six-step FP8 against nine-step FP8. None of the candidates passed the [strict quality checks](docs/benchmark.md#5-如实报告结论). [Review records](docs/rtx5090/review.csv)
 
-## One fox courier, six styles · Our RTX 5090 test
+## RTX 4090D vs RTX 5090
 
-Each prompt describes a fox cycling across a bridge. Only the requested art style changed. We fixed the seed at `42` and the resolution at 1024 × 1024. We ran each of six prompts once per configuration after warm-up. The 18 stills and their local HTTP timings are separate from the original 150-image benchmark and blind review.
+**Can nine steps finish in two seconds?** With compiled dynamic FP8, all six images on the 5090 met the target. All six on the 4090D took longer. At six steps, the 4090D reached a median of **1.959 s**. Five of six images met the target, with the slowest taking 2.002 s.
 
-Median latency fell from **3.075 s** for nine-step BF16 to **1.796 s** for nine-step compiled FP8 and **1.282 s** for six-step compiled FP8. All 12 FP8 images arrived in under two seconds. The examples below show how details and composition can change.
+We tested Z-Image-Turbo on two machines. One had a single RTX 4090D (24 GB) and the other a single RTX 5090 (32 GB). The same fox courier cycles across a bridge in six styles at seed `42` and native 1024 × 1024. We ran each prompt once per configuration on each card. These 36 images are separate from the earlier 150-image benchmark and blind review.
 
-### 3D animation
+| Profile | GPU | Median | Range | ≤ 2 s | Peak allocated VRAM |
+|---|---|---:|---:|---:|---:|
+| BF16 · 9 steps | RTX 4090D | **5.183 s** | 5.150–5.193 s | 0/6 | 22,017 MiB |
+| BF16 · 9 steps | RTX 5090 | **3.075 s** | 3.069–3.086 s | 0/6 | 22,190 MiB |
+| FP8 · 9 steps | RTX 4090D | **2.753 s** | 2.656–2.790 s | 0/6 | 16,280 MiB |
+| FP8 · 9 steps | RTX 5090 | **1.796 s** | 1.791–1.803 s | 6/6 | 16,387 MiB |
+| FP8 · 6 steps | RTX 4090D | **1.959 s** | 1.903–2.002 s | 5/6 | 16,280 MiB |
+| FP8 · 6 steps | RTX 5090 | **1.282 s** | 1.274–1.290 s | 6/6 | 16,387 MiB |
 
-| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
-| :---: | :---: | :---: |
-| <picture><img src="docs/styles/01-baseline.png" alt="Fox courier · 3D animation · BF16 · 9 steps · eager · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/01-fp8.png" alt="Fox courier · 3D animation · FP8 · 9 steps · compiled · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/01-six.png" alt="Fox courier · 3D animation · FP8 · 6 steps · compiled · RTX 5090" width="320"></picture> |
-| 3.074 s | 1.795 s | 1.280 s |
+BF16 ran without compilation. Dynamic FP8 used `torch.compile` in `default` mode. After two warm-up requests per profile, we timed each local HTTP request through the last PNG byte. On the 4090D, the first nine-step FP8 run took an additional **210.3 s** from model load completion to service readiness. The table excludes that wait.
 
-The fox rides to the right with the sun above the front wheel in all three images. Both nine-step versions show a yellow strap behind the ear. It disappears at six steps.
+[4090D timings](docs/styles/rtx-4090d/measurements.csv) · [4090D environment and warm-up](docs/styles/rtx-4090d/environment.txt) · [5090 timings](docs/styles/measurements.csv) · [5090 environment](docs/styles/environment.txt)
 
-### Chinese ink-wash animation
+### Clay animation · BF16 · 9 steps
 
-| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
-| :---: | :---: | :---: |
-| <picture><img src="docs/styles/04-baseline.png" alt="Fox courier · Chinese ink-wash animation · BF16 · 9 steps · eager · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/04-fp8.png" alt="Fox courier · Chinese ink-wash animation · FP8 · 9 steps · compiled · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/04-six.png" alt="Fox courier · Chinese ink-wash animation · FP8 · 6 steps · compiled · RTX 5090" width="320"></picture> |
-| 3.082 s | 1.801 s | 1.287 s |
+| RTX 4090D · 5.184 s | RTX 5090 · 3.069 s |
+| :---: | :---: |
+| <picture><img src="docs/styles/rtx-4090d/02-baseline.png" alt="Fox courier · Clay animation · BF16 · 9 steps · RTX 4090D" width="420"></picture> | <picture><img src="docs/styles/02-baseline.png" alt="Fox courier · Clay animation · BF16 · 9 steps · RTX 5090" width="420"></picture> |
 
-The fox rides left in both nine-step images and right at six steps. The lighthouse stays on the right bank. That change in direction matters if the shot needs to match the next one.
+Both foxes ride left. Look at the blue bag. The 4090D image shows a satchel and the 5090 image shows a backpack.
 
-**[View all 18 originals, prompts and timings →](docs/styles/)**　Cel animation, 3D, clay, cut paper, ink wash and pixel art.
+### 3D animation · FP8 · 9 steps
+
+| RTX 4090D · 2.748 s | RTX 5090 · 1.795 s |
+| :---: | :---: |
+| <picture><img src="docs/styles/rtx-4090d/01-fp8.png" alt="Fox courier · 3D animation · FP8 · 9 steps · RTX 4090D" width="420"></picture> | <picture><img src="docs/styles/01-fp8.png" alt="Fox courier · 3D animation · FP8 · 9 steps · RTX 5090" width="420"></picture> |
+
+The lighthouse stays on the left. The fox faces left on the 4090D and right on the 5090, where the sun appears above the front wheel.
+
+### Chinese ink wash · FP8 · 6 steps
+
+| RTX 4090D · 1.922 s | RTX 5090 · 1.287 s |
+| :---: | :---: |
+| <picture><img src="docs/styles/rtx-4090d/04-six.png" alt="Fox courier · Chinese ink wash · FP8 · 6 steps · RTX 4090D" width="420"></picture> | <picture><img src="docs/styles/04-six.png" alt="Fox courier · Chinese ink wash · FP8 · 6 steps · RTX 5090" width="420"></picture> |
+
+Both the direction of travel and the position of the lighthouse change. For a sequence of shots, recheck continuity after switching machines, even with a fixed seed.
+
+**[All 36 originals, prompts and timings →](docs/styles/)** The gallery also includes cel animation, cut paper and pixel art.
 
 ## What to expect on other GPUs
 
-**We tested the current release on one RTX 5090 with 32 GB of VRAM.** At 1024 × 1024 and nine steps, median latency fell from **3.044 s** with eager BF16 to **1.763 s** with compiled dynamic FP8. We timed both from the local HTTP request to receipt of the complete PNG. [All five configurations](#rtx-5090-benchmark) · [150 originals and per-image timings](docs/rtx5090/)
+**Choosing a GPU**　For a two-second target at nine steps after warm-up, the 5090 is the stronger choice here. On a 4090D, try six steps for previews and inspect the details. Drivers and memory settings differed between the two machines, and each result covers only six prompts.
 
-**Earlier project results**　The [v1.2.0 notes](docs/verification.md#其他显卡的记录) report about 5.8 s at eight steps and 4.7 s at six steps on an RTX 4090 with FP8 at 1024 × 1024. The notes include no original images or per-request timings. We have yet to retest the current release on a 4090.
+**Earlier project results**　The [v1.2.0 notes](docs/verification.md#其他显卡的记录) report about 5.8 s at eight steps and 4.7 s at six steps on an RTX 4090 with FP8 at 1024 × 1024. The notes include no original images or per-request timings. We have no completed run of this release on the standard RTX 4090. The RTX 4090D results above apply only to that model.
 
 ### Independent benchmarks · Z-Image-Turbo
 

@@ -1,0 +1,29 @@
+Z-Image-Turbo · 狐狸信使的六种画风 / Fox courier in six styles
+
+本批 18 张静态图单独记录，不计入原始 150 张测试。
+These 18 stills are separate from the original 150-image benchmark.
+三种配置各生成 6 张，使用相同的 6 条提示词、种子 42 和原生分辨率 1024 × 1024。
+Each of the three profiles uses the same six prompts, seed 42 and native 1024 × 1024 output.
+各组先用提示词 04、05 和种子 41 预热两次，预热请求不计入数据。
+The two HTTP warmups per profile use prompts 04 and 05 at seed 41 and are excluded.
+HTTP 耗时从本机发出请求起，至收到 PNG 最后一个字节为止，不含校验和写盘。
+Local HTTP timings end at the last PNG byte and exclude validation and disk writes.
+
+NVIDIA GeForce RTX 4090 D
+显存 / VRAM   24564 MiB
+驱动 / Driver   595.91.07
+diffusers   0.38.0
+torch   2.11.0+cu128
+torchao   0.17.0+cu128
+transformers   4.57.6
+triton   3.6.0
+zimage-serve   1.6.0
+PYTORCH_CUDA_ALLOC_CONF   expandable_segments:True
+
+服务预热 / Service warm-up (UTC+08:00)
+模型加载完成至服务预热结束。每组额外两次 HTTP 预热另计。
+From model loaded to warm-up complete, before the two HTTP warm-up requests.
+profile,model_loaded,warmup_complete,elapsed_s
+baseline,2026-12-27 01:47:50.785,2026-12-27 01:47:54.646,3.861
+fp8,2026-12-27 01:48:53.940,2026-12-27 01:52:24.195,210.255
+six,2026-12-27 01:53:03.834,2026-12-27 01:53:26.057,22.223
