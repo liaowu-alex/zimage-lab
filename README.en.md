@@ -200,6 +200,16 @@ OMP_NUM_THREADS=4 TORCHINDUCTOR_COMPILE_THREADS=4 TOKENIZERS_PARALLELISM=false \
 
 Read `runs/5090/summary.json` for timings. Open `runs/5090/review-fp8/index.html` in a browser to pick images before revealing the FP8 side. Choose a new output directory for each run. In an earlier trial, `reduce-overhead` failed when a later CUDA Graphs run overwrote an output tensor. The table reports the repeat trial on a single host with `default` compilation.
 
+### Compare six art styles in one scene
+
+The first six [prompts](scripts/style_prompts.json) keep the scene and seed (`42`) fixed. A fox in a yellow raincoat cycles across a bridge in cel animation, 3D, clay, cut paper, ink wash and pixel art. Four more prompts cover a potter, a train passenger, a canyon and a greenhouse reading room.
+
+```bash
+python -m zimage experiment --styles --run --out runs/styles
+```
+
+The default run compares nine-step BF16 with nine- and six-step dynamic FP8. Each configuration gets two warmups and ten timed 1024 × 1024 images. Open `runs/styles/review-fp8/index.html` or `runs/styles/review-six/index.html` to compare a candidate with the baseline side by side. Omit `--run` to preview the plan.
+
 ### Serve nine-step FP8
 
 After the experiment exits, run the following command with the same dependencies. Wait for warm-up, then send requests with `"steps": 9` to `http://127.0.0.1:2028/generate`. [Example request](使用文档.md#调用-api)

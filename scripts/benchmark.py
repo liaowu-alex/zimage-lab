@@ -47,6 +47,19 @@ HEADERS = (
 )
 
 
+def style_prompts():
+    path = Path(__file__).with_name("style_prompts.json")
+    prompts = json.loads(path.read_text(encoding="utf-8"))
+    if (
+        not isinstance(prompts, list)
+        or not all(isinstance(p, str) and p.strip() for p in prompts)
+        or len(prompts) != 10
+        or len(set(prompts)) != 10
+    ):
+        raise ValueError("Expected ten distinct style prompts")
+    return prompts
+
+
 def resolution(value):
     try:
         w, h = map(int, value.lower().split("x"))
@@ -135,7 +148,10 @@ def wait_ready(base, timeout):
 
 
 def benchmark(session, args):
-    prompts = PROMPTS if args.suite else [args.prompt]
+    if args.styles:
+        prompts = style_prompts()
+    else:
+        prompts = PROMPTS if args.suite else [args.prompt]
     report = {
         "version": 1,
         "started": datetime.now(UTC).isoformat(),
@@ -185,12 +201,15 @@ def main(argv=None):
     modes.add_argument(
         "--suite", action="store_true", help="Run 10 bilingual cases per seed"
     )
+    modes.add_argument(
+        "--styles", action="store_true", help="Run the 10 style prompts once at seed 42"
+    )
     parser.add_argument("--steps", type=int, help="Forwarded as num_inference_steps")
     parser.add_argument(
         "--seed", type=int, default=42, help="First seed, increases per round"
     )
     parser.add_argument(
-        "--runs", type=int, default=3, help="Seeds per prompt and resolution"
+        "--runs", type=int, help="Seeds per prompt and resolution (default 3, styles 1)"
     )
     parser.add_argument(
         "--warmup", type=int, default=2, help="Extra requests per resolution"
@@ -209,6 +228,13 @@ def main(argv=None):
     )
     args = parser.parse_args(argv)
     args.url = args.url.rstrip("/")
+    if args.runs is None:
+        args.runs = 1 if args.styles else 3
+    if args.styles:
+        schedule = (args.runs, args.seed, args.warmup)
+        if schedule != (1, 42, 2) or args.resolutions not in (None, [(1024, 1024)]):
+            parser.error("--styles requires 1 run, seed 42, 2 warmups and 1024x1024")
+        args.suite = True
     if args.steps is not None and not 1 <= args.steps <= 100:
         parser.error("steps must be in 1..100")
     if not 0 <= args.seed < 2**32 or not 1 <= args.runs <= 2**32:

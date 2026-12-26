@@ -35,7 +35,7 @@ zimage = "zimage.__main__:main"
 packages = ["app", "scripts", "zimage"]
 
 [tool.setuptools.package-data]
-scripts = ["review.html"]
+scripts = ["review.html", "style_prompts.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

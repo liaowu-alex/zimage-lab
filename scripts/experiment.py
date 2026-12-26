@@ -67,7 +67,7 @@ def environment(profile, port):
     )
 
 
-def verify(folder, profile):
+def verify(folder, profile, *, styles=False):
     _, model, precision, compile_mode, steps = profile
     report = json.loads((folder / "report.json").read_text())
     expected = {
@@ -81,7 +81,25 @@ def verify(folder, profile):
         "Adapter": "nf2-dedistill" if model == NITRO else "none",
     }
     rows = report["samples"]
-    if len(rows) != 30 or not report["suite"] or len(report["warmup"]) < 2:
+    if styles:
+        prompts = benchmark.style_prompts()
+        warmup = report["warmup"]
+        if len(rows) != 10 or len(warmup) != 2 or report["suite"] is not True:
+            raise ValueError("Expected exactly 10 style samples and 2 warmups")
+        for i, row in enumerate(warmup + rows, start=-2):
+            seed = 41 if i < 0 else 42
+            request = {
+                "width": 1024,
+                "height": 1024,
+                "model": model,
+                "steps": steps,
+                "prompt": prompts[i],
+                "seed": seed,
+            }
+            echoed_seed = row.get("actual", {}).get("Seed")
+            if row.get("request") != request or echoed_seed != str(seed):
+                raise ValueError(f"Style request or seed mismatch at index {i}")
+    elif len(rows) != 30 or not report["suite"] or len(report["warmup"]) < 2:
         raise ValueError("Expected a full suite with at least two warmup requests")
     for row in rows + report["warmup"]:
         actual = row.get("actual", {})
@@ -136,7 +154,7 @@ def wait_ready(server, url, model, timeout):
     raise TimeoutError(f"Server was not ready within {timeout}s")
 
 
-def run_group(profile, out, port, ready_timeout=1800):
+def run_group(profile, out, port, ready_timeout=1800, *, styles=False):
     label, model, _, _, steps = profile
     dest = out / label
     env = environment(profile, port)
@@ -167,7 +185,7 @@ def run_group(profile, out, port, ready_timeout=1800):
             wait_ready(server, url, model, ready_timeout)
             client_args = [
                 str(Path(__file__).with_name("benchmark.py").resolve()),
-                "--suite",
+                "--styles" if styles else "--suite",
                 "--model",
                 model,
                 "--steps",
@@ -185,12 +203,17 @@ def run_group(profile, out, port, ready_timeout=1800):
                     time.sleep(0.25)
                 if client.returncode:
                     raise subprocess.CalledProcessError(client.returncode, client.args)
-    return verify(dest, profile)
+    return verify(dest, profile, styles=styles)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--profiles", nargs="+", choices=PROFILES, default=["compiled"])
+    ap.add_argument("--profiles", nargs="+", choices=PROFILES)
+    ap.add_argument(
+        "--styles",
+        action="store_true",
+        help="Compare 10 style prompts at seed 42 (default profiles: fp8 six)",
+    )
     ap.add_argument(
         "--compile",
         choices=("default", "reduce-overhead", "max-autotune"),
@@ -211,6 +234,10 @@ def main(argv=None):
         help="Start temporary local Python services. Otherwise only print the plan.",
     )
     args = ap.parse_args(argv)
+    if args.styles:
+        benchmark.style_prompts()  # Validate the packaged data before starting a server.
+    if args.profiles is None:
+        args.profiles = ["fp8", "six"] if args.styles else ["compiled"]
     if len(set(args.profiles)) != len(args.profiles) or not 1024 <= args.port <= 65535:
         ap.error("Use unique profiles and an unprivileged port")
     plan = [BASE]
@@ -222,8 +249,11 @@ def main(argv=None):
     for row in plan:
         print(" · ".join(map(str, row)), flush=True)
     if not args.run:
+        count = (
+            "10 generated images at seed 42" if args.styles else "30 generated images"
+        )
         print(
-            "Preview only. Each row uses 2 warmups and 30 generated images. Add --run on an idle GPU host."
+            f"Preview only. Each row uses 2 warmups and {count}. Add --run on an idle GPU host."
         )
         return 0
     if os.name != "posix":
@@ -247,7 +277,9 @@ def main(argv=None):
     for profile in plan:
         label = profile[0]
         try:
-            records[label] = run_group(profile, root, args.port, args.ready_timeout)
+            records[label] = run_group(
+                profile, root, args.port, args.ready_timeout, styles=args.styles
+            )
             if label != "baseline":
                 print(
                     "Review:",

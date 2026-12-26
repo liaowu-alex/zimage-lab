@@ -194,6 +194,16 @@ OMP_NUM_THREADS=4 TORCHINDUCTOR_COMPILE_THREADS=4 TOKENIZERS_PARALLELISM=false \
 
 查看 `runs/5090/summary.json` 中的耗时。用浏览器打开 `runs/5090/review-fp8/index.html`，先选图，再看哪一侧是 FP8。再次测试时请换一个空的输出目录。首轮 `reduce-overhead` 触发了 CUDA Graphs 输出覆盖错误，表中五组均来自改用 `default` 后的同机复测。
 
+### 用同一场景比较六种画风
+
+固定种子 `42`，让穿黄雨衣的狐狸骑车过桥。前六条[提示词](scripts/style_prompts.json)只换画风，依次测试赛璐璐、三维动画、黏土定格、剪纸、水墨和像素画。后四条测试陶艺师、列车乘客、峡谷和温室阅览室。
+
+```bash
+python -m zimage experiment --styles --run --out runs/styles
+```
+
+默认比较九步 BF16、九步动态 FP8 和六步动态 FP8。每组预热 2 次，生成 10 张 1024 × 1024 的图，单独记录耗时。打开 `runs/styles/review-fp8/index.html` 或 `runs/styles/review-six/index.html` 与原版并排看图。去掉 `--run` 只预览计划。
+
 ### 单独使用九步 FP8
 
 安装上面的依赖后，等实验结束再启动服务。向本机 `/generate` 发送请求时显式传入 `"steps": 9`。[查看请求示例](使用文档.md#调用-api)
