@@ -25,7 +25,7 @@ Run Z-Image locally, train a style LoRA, and compare how precision, compilation 
 | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-compiled.png" alt="A letter by the window · BF16 · 9 steps · compiled" width="480"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@fccc1b4a5cdd21d660e670f263a420cedc391715/docs/rtx5090/16-six-bf16.png" alt="A letter by the window · BF16 · 6 steps · compiled" width="480"></picture> |
 | 2.613 s | 1.824 s |
 
-All five images in each scene share a prompt and seed. Each time belongs to the image directly above it. Compare the two FP8 images in the first row. At six steps, the fold in the paper and the window frame change. The quick start uses the original Chinese prompt.
+The prompt and seed stay fixed within each scene. The letter, bookstore sign, watch and teapot each show all five configurations. The other six scenes compare the nine-step BF16 baseline with FP8 at nine and six steps. Each time belongs to the image directly above it. Compare the two FP8 images in the first row. At six steps, the fold in the paper and the window frame change. The quick start uses the original Chinese prompt.
 
 [150 measurements](docs/rtx5090/measurements.csv) · [90 AI reviews](docs/rtx5090/review.csv) · [Quick start](#quick-start)
 
@@ -54,6 +54,60 @@ The clock starts when the client sends the local HTTP request and stops when the
 One RTX 5090 (32 GB), driver 595.71.05, Python 3.12, PyTorch 2.11.0+cu128, TorchAO 0.17.0+cu128 and Diffusers 0.38.0. Compiled runs used `default`. Upscaling, LoRA and TensorRT were off. [Full verification notes in Chinese](docs/verification.md#rtx-5090-单卡实测)
 
 ## What changes in the image?
+
+### Portrait of a violinist · Seed 42
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/03-baseline.png" alt="Portrait of a violinist · BF16 · 9 steps · eager" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/03-fp8.png" alt="Portrait of a violinist · FP8 · 9 steps · compiled" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/03-six.png" alt="Portrait of a violinist · FP8 · 6 steps · compiled" width="320"></picture> |
+| 3.029 s | 1.751 s | 1.257 s |
+
+Curls, freckles and the fingers holding the bow are clear in all three.
+
+### Hands weaving a bamboo basket · Seed 43
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/12-baseline.png" alt="Hands weaving a bamboo basket · BF16 · 9 steps · eager" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/12-fp8.png" alt="Hands weaving a bamboo basket · FP8 · 9 steps · compiled" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/12-six.png" alt="Hands weaving a bamboo basket · FP8 · 6 steps · compiled" width="320"></picture> |
+| 3.050 s | 1.764 s | 1.266 s |
+
+The baseline shows fingers pressing a strip into the weave, while nine-step FP8 shows a loose bundle.
+
+### Night market after the rain · Seed 42
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/08-baseline.png" alt="Night market after the rain · BF16 · 9 steps · eager" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/08-fp8.png" alt="Night market after the rain · FP8 · 9 steps · compiled" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/08-six.png" alt="Night market after the rain · FP8 · 6 steps · compiled" width="320"></picture> |
+| 3.043 s | 1.762 s | 1.264 s |
+
+All three show the pair smiling at each other, bicycles in the background and reflections on the wet street.
+
+### Sunrise in the mountains · Seed 42
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/07-baseline.png" alt="Sunrise in the mountains · BF16 · 9 steps · eager" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/07-fp8.png" alt="Sunrise in the mountains · FP8 · 9 steps · compiled" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/07-six.png" alt="Sunrise in the mountains · FP8 · 6 steps · compiled" width="320"></picture> |
+| 3.046 s | 1.764 s | 1.263 s |
+
+The baseline shows stronger morning light on the peaks than nine-step FP8 and sharper pine needles than six-step FP8.
+
+### Sunlit curved staircase · Seed 44
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/29-baseline.png" alt="Sunlit curved staircase · BF16 · 9 steps · eager" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/29-fp8.png" alt="Sunlit curved staircase · FP8 · 9 steps · compiled" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/29-six.png" alt="Sunlit curved staircase · FP8 · 6 steps · compiled" width="320"></picture> |
+| 3.040 s | 1.760 s | 1.255 s |
+
+The thin handrails are easier to trace in nine-step FP8 than in the baseline, but all three miss the requested straight railings.
+
+### Café window at dusk · Seed 42
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/01-baseline.png" alt="Café window at dusk · BF16 · 9 steps · eager" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/01-fp8.png" alt="Café window at dusk · FP8 · 9 steps · compiled" width="320"></picture> | <picture><img src="https://cdn.jsdelivr.net/gh/liaowu-alex/zimage-lab@eb081310ff0051007cca043721fe927a2f0582f7/docs/rtx5090/01-six.png" alt="Café window at dusk · FP8 · 6 steps · compiled" width="320"></picture> |
+| 3.031 s | 1.748 s | 1.250 s |
+
+All three spell “OPEN 7 DAYS” correctly, but nine-step FP8 adds two stray lines of text at the top right.
 
 ### Bookstore sign · Seed 42
 
