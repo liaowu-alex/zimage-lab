@@ -4,7 +4,7 @@
 
 <picture><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&amp;logoColor=white" alt="Python"></picture>
 <picture><img src="https://img.shields.io/badge/PyTorch-2.11-EE4C2C?logo=pytorch&amp;logoColor=white" alt="PyTorch"></picture>
-<picture><img src="https://img.shields.io/badge/RTX_5090-150_PNGs-527A14?logo=nvidia&amp;logoColor=white" alt="RTX 5090"></picture>
+<picture><img src="https://img.shields.io/badge/RTX_5090-168_PNGs-527A14?logo=nvidia&amp;logoColor=white" alt="RTX 5090"></picture>
 <picture><img src="https://img.shields.io/badge/LoRA-Z--Image_Base-7556C6" alt="LoRA"></picture>
 
 **Z-Image Lab helps creators and developers run, tune and benchmark [Tongyi Z-Image](https://github.com/Tongyi-MAI/Z-Image) on a single NVIDIA GPU.** Generate images locally, [train a style LoRA on Z-Image Base](docs/lora.md), or serve Z-Image-Turbo through a local HTTP API. Replay the same prompts and seeds to see how a change affects latency, memory and image detail.
@@ -13,7 +13,7 @@ A cover designer may try a dozen compositions before choosing one. Saving a seco
 
 On one RTX 5090, compilation and dynamic FP8 cut median latency from **3.044 s to 1.763 s** at nine steps. All 30 requests finished within two seconds after warm-up. In a blind AI review, the FP8 image won two of the 30 pairs and tied in usable quality in 22 more. Check critical details before using a render in production.
 
-[Optimizations](#what-we-changed) · [Performance](#rtx-5090-benchmark) · [Sample images](#what-changes-in-the-image) · [Other GPUs](#what-to-expect-on-other-gpus) · [Run locally](#run-on-your-gpu)
+[Optimizations](#what-we-changed) · [Performance](#rtx-5090-benchmark) · [Sample images](#what-changes-in-the-image) · [Six styles](docs/styles/) · [Other GPUs](#what-to-expect-on-other-gpus) · [Run locally](#run-on-your-gpu)
 
 ## Our RTX 5090 test · Watercolor · A letter by the window · Seed 43
 
@@ -122,6 +122,32 @@ Each of the three configurations that met the latency target was paired with nin
 All nine pairs for the violinist and all nine for the night market were usable ties. For the watch at seed 43, the baseline won all three comparisons. For the teapot at seed 43, the baseline and all three candidates drew three lemons when the prompt asked for two.
 
 These 90 votes help flag defects for human review. They do not directly compare six-step FP8 against nine-step FP8. None of the candidates passed the [strict quality checks](docs/benchmark.md#5-如实报告结论). [Review records](docs/rtx5090/review.csv)
+
+## One fox courier, six styles · Our RTX 5090 test
+
+Each prompt describes a fox cycling across a bridge. Only the requested art style changed. We fixed the seed at `42` and the resolution at 1024 × 1024. We ran each of six prompts once per configuration after warm-up. The 18 stills and their local HTTP timings are separate from the original 150-image benchmark and blind review.
+
+Median latency fell from **3.075 s** for nine-step BF16 to **1.796 s** for nine-step compiled FP8 and **1.282 s** for six-step compiled FP8. All 12 FP8 images arrived in under two seconds. The examples below show how details and composition can change.
+
+### 3D animation
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| <picture><img src="docs/styles/01-baseline.png" alt="Fox courier · 3D animation · BF16 · 9 steps · eager · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/01-fp8.png" alt="Fox courier · 3D animation · FP8 · 9 steps · compiled · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/01-six.png" alt="Fox courier · 3D animation · FP8 · 6 steps · compiled · RTX 5090" width="320"></picture> |
+| 3.074 s | 1.795 s | 1.280 s |
+
+The fox rides to the right with the sun above the front wheel in all three images. Both nine-step versions show a yellow strap behind the ear. It disappears at six steps.
+
+### Chinese ink-wash animation
+
+| BF16 · 9 steps · eager | FP8 · 9 steps · compiled | FP8 · 6 steps · compiled |
+| :---: | :---: | :---: |
+| <picture><img src="docs/styles/04-baseline.png" alt="Fox courier · Chinese ink-wash animation · BF16 · 9 steps · eager · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/04-fp8.png" alt="Fox courier · Chinese ink-wash animation · FP8 · 9 steps · compiled · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/04-six.png" alt="Fox courier · Chinese ink-wash animation · FP8 · 6 steps · compiled · RTX 5090" width="320"></picture> |
+| 3.082 s | 1.801 s | 1.287 s |
+
+The fox rides left in both nine-step images and right at six steps. The lighthouse stays on the right bank. That change in direction matters if the shot needs to match the next one.
+
+**[View all 18 originals, prompts and timings →](docs/styles/)**　Cel animation, 3D, clay, cut paper, ink wash and pixel art.
 
 ## What to expect on other GPUs
 
@@ -308,7 +334,7 @@ OMP_NUM_THREADS=4 TORCHINDUCTOR_COMPILE_THREADS=4 TOKENIZERS_PARALLELISM=false \
 
 Check `runs/full/summary.json` and `runs/full/review-fp8/index.html`. For BF16 only, replace the four names after `--profiles` with `compiled six-bf16`. That run needs no TorchAO. Omit `--run` to preview the plan. If only FP8 fits, use `benchmark` above. The full comparison stops when the BF16 baseline fails.
 
-The optional [style prompts](scripts/style_prompts.json) keep a fox cycling across a bridge at seed 42 while changing the medium to cel animation, 3D, clay, cut paper, ink wash and pixel art. Four more prompts cover portraits and locations. This experiment is separate from the 150 images above.
+The optional [style prompts](scripts/style_prompts.json) keep a fox cycling across a bridge at seed 42 while changing the medium to cel animation, 3D, clay, cut paper, ink wash and pixel art. Four more prompts cover portraits and locations. The command below runs all ten prompts by default. Our [six-style gallery](docs/styles/) uses only the first six.
 
 ```bash
 python -m zimage experiment --styles --run --out runs/styles
@@ -326,6 +352,6 @@ python -m zimage experiment --styles --run --out runs/styles
 | Acceleration | [Compare compilation, precision, fewer steps and two-step distillation](docs/acceleration.md) |
 | Evaluation | [Review matched images and report latency and failures](docs/benchmark.md) |
 
-The quick start skips the 202 MiB gallery. To download the originals, run `git sparse-checkout add docs/rtx5090` in the repository. Download model weights separately. The Turbo results above do not cover Base LoRA training or two-step NitroFusion2 inference.
+The quick start skips both image galleries. To download the originals, run `git sparse-checkout add docs/rtx5090 docs/styles` in the repository. Download model weights separately. The Turbo results above do not cover Base LoRA training or two-step NitroFusion2 inference.
 
 [Changelog](CHANGELOG.md) · [Z-Image](https://github.com/Tongyi-MAI/Z-Image) · [Diffusers](https://github.com/huggingface/diffusers) · [Third-party notices](THIRD_PARTY_NOTICES.md)

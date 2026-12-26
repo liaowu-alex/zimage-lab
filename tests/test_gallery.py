@@ -2,6 +2,8 @@
 
 import csv
 import hashlib
+import json
+import math
 import re
 from collections import Counter
 from pathlib import Path
@@ -10,6 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 GALLERY = ROOT / "docs/rtx5090"
+STYLES = ROOT / "docs/styles"
 SCENES = (
     "bookstore",
     "cafe",
@@ -80,3 +83,51 @@ def test_homepages_share_gallery_images():
         assert chinese[start : start + 3] == [
             f"{prefix}-{mode}.png" for mode in ("baseline", "fp8", "six")
         ]
+
+
+@pytest.mark.skipif(
+    not STYLES.exists(), reason="Style gallery omitted from this checkout"
+)
+def test_style_gallery_matches_prompts_and_homepages():
+    prompts = json.loads(
+        (ROOT / "scripts/style_prompts.json").read_text(encoding="utf-8")
+    )
+    with (STYLES / "measurements.csv").open(encoding="utf-8-sig", newline="") as src:
+        rows = list(csv.DictReader(src))
+    data = {(int(r["sample_index"]), r["mode"]): r for r in rows}
+    assert len(data) == len(rows) == 18
+    groups = []
+    for index in range(6):
+        group = []
+        for mode in ("baseline", "fp8", "six"):
+            row = data[index, mode]
+            image = STYLES / f"{index:02d}-{mode}.png"
+            assert row["seed"] == "42" and row["prompt"] == prompts[index], image
+            actual = row["steps"], row["precision"], row["compile_mode"]
+            assert actual == PROFILES[mode], image
+            seconds = float(row["http_seconds"])
+            assert math.isfinite(seconds) and seconds > 0, image
+            assert int(row["within_2s"]) == int(seconds <= 2), image
+            assert image.is_file() and not image.is_symlink(), image
+            assert (
+                hashlib.sha256(image.read_bytes()).hexdigest() == row["png_sha256"]
+            ), image
+            group.append(image.name)
+        groups.append(group)
+    expected = [name for group in groups for name in group]
+    assert set(STYLES.rglob("*.png")) == {STYLES / name for name in expected}
+
+    def images(page):
+        text = page.read_text(encoding="utf-8")
+        urls = re.findall(r"""(?:\bsrc=["']|!\[[^\]]*\]\()([^"')\s]+\.png)""", text)
+        return [
+            Path(url).name
+            for url in urls
+            if page.parent == STYLES or "docs/styles/" in url
+        ]
+
+    assert Counter(images(STYLES / "README.md")) == Counter(expected)
+    featured = images(ROOT / "README.md")
+    assert featured == images(ROOT / "README.en.md")
+    assert len(featured) == len(set(featured)) == 6
+    assert featured[:3] in groups and featured[3:] in groups

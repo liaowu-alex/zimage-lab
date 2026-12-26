@@ -4,7 +4,7 @@
 
 <picture><img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&amp;logoColor=white" alt="Python"></picture>
 <picture><img src="https://img.shields.io/badge/PyTorch-2.11-EE4C2C?logo=pytorch&amp;logoColor=white" alt="PyTorch"></picture>
-<picture><img src="https://img.shields.io/badge/RTX_5090-150_PNGs-527A14?logo=nvidia&amp;logoColor=white" alt="RTX 5090"></picture>
+<picture><img src="https://img.shields.io/badge/RTX_5090-168_PNGs-527A14?logo=nvidia&amp;logoColor=white" alt="RTX 5090"></picture>
 <picture><img src="https://img.shields.io/badge/LoRA-Z--Image_Base-7556C6" alt="LoRA"></picture>
 
 **Z-Image Lab 是一套在单张 NVIDIA 显卡上部署、加速和评测 [通义 Z-Image](https://github.com/Tongyi-MAI/Z-Image) 的工具。** 创作者可以在本机生成图片，也可以用 [Z-Image Base 训练自己的风格 LoRA](docs/lora.md)。开发者可以通过本地 HTTP 接口把 Z-Image-Turbo 接入产品，用同一批提示词和随机种子测试不同配置，比较等待时间、显存占用和成图细节。
@@ -13,7 +13,7 @@
 
 在单张 RTX 5090 上，开启编译和动态 FP8 后，九步生成的中位耗时从 **3.044 秒降到 1.763 秒**。预热后 30 张全部在两秒内返回。在 AI 盲评的 30 对图片中，FP8 版有 2 张胜出，22 张与原版相当且可用。对细节要求高的成品，仍要逐张复核。
 
-[怎么提速](#我们做了哪些优化) · [性能对比](#rtx-5090-实测) · [画质对比](#提速后哪些细节会变) · [显卡怎么选](#换一张显卡会怎样) · [部署与调用](#在自己的显卡上运行)
+[怎么提速](#我们做了哪些优化) · [性能对比](#rtx-5090-实测) · [画质对比](#提速后哪些细节会变) · [六种画风](docs/styles/) · [显卡怎么选](#换一张显卡会怎样) · [部署与调用](#在自己的显卡上运行)
 
 ## RTX 5090 自测 · 水彩插画 · 窗边的信 · 种子 43
 
@@ -120,6 +120,32 @@ BF16 是这里用来对照的 16 位计算精度。动态 FP8 让模型的部分
 | FP8 · 6 步 | 2 | 19 | 4 | 5 |
 
 小提琴手和雨后夜市各有 9 对，全部获评相当且可用。机械表种子 43 的三组对比都由原版胜出。红壶种子 43 要求两颗柠檬，原版和三个候选却都画了三颗。**速度达标，画质仍需验收。** 这 90 票只用来筛查问题，没有直接盲评六步与九步 FP8，也没有一组通过[严格画质门槛](docs/benchmark.md#5-如实报告结论)。[查看盲评记录](docs/rtx5090/review.csv)
+
+## 狐狸信使的六种画风 · RTX 5090 自测
+
+固定种子 `42` 和 1024 × 1024 分辨率，保持狐狸骑车过桥的情节不变，只换画风。每种配置各跑 6 条提示词，每条跑一次。下方为预热后的单次 HTTP 耗时，18 张静帧单独统计，未计入上面的 150 张图或盲评。
+
+九步 BF16 的中位耗时是 **3.075 秒**。启用编译和动态 FP8 后，九步降到 **1.796 秒**，六步降到 **1.282 秒**。这 12 张 FP8 图都在两秒内返回，但构图和配饰会变。
+
+### 三维动画
+
+| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
+| :---: | :---: | :---: |
+| <picture><img src="docs/styles/01-baseline.png" alt="狐狸信使 · 三维动画 · BF16 · 9 步原版 · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/01-fp8.png" alt="狐狸信使 · 三维动画 · 动态 FP8 · 9 步编译 · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/01-six.png" alt="狐狸信使 · 三维动画 · 动态 FP8 · 6 步编译 · RTX 5090" width="320"></picture> |
+| 3.074 s | 1.795 s | 1.280 s |
+
+三张图里，狐狸都朝右骑，太阳都在前轮上方。再看耳朵后面，两张九步图里能看到黄色帽带，六步图里帽带消失了。
+
+### 水墨动画
+
+| BF16 · 9 步原版 | 动态 FP8 · 9 步编译 | 动态 FP8 · 6 步编译 |
+| :---: | :---: | :---: |
+| <picture><img src="docs/styles/04-baseline.png" alt="狐狸信使 · 水墨动画 · BF16 · 9 步原版 · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/04-fp8.png" alt="狐狸信使 · 水墨动画 · 动态 FP8 · 9 步编译 · RTX 5090" width="320"></picture> | <picture><img src="docs/styles/04-six.png" alt="狐狸信使 · 水墨动画 · 动态 FP8 · 6 步编译 · RTX 5090" width="320"></picture> |
+| 3.082 s | 1.801 s | 1.287 s |
+
+两张九步图里，狐狸都向左骑。减到六步后，狐狸改向右骑，灯塔却仍在右岸。做连续镜头时，这个变化值得留意。
+
+**[查看全部 18 张原图、提示词与逐张耗时 →](docs/styles/)**　赛璐璐、三维动画、黏土定格、分层剪纸、水墨和像素画。
 
 ## 换一张显卡会怎样
 
@@ -294,7 +320,7 @@ python -m zimage compare runs/nine runs/six --out runs/steps-review
 如果六步图的招牌文字、手指或商品细节退化，就保留九步或回到 BF16 核对。完成后在终端 A 按 **Ctrl+C** 释放显存。再次测量请换新的输出目录。
 
 <details>
-<summary>复测首页全部五组或补测六种画风</summary>
+<summary>复测五组配置或生成六种画风</summary>
 
 确认单卡能运行九步 BF16 基线，已安装 TorchAO，并已停止常驻服务。实验会自动加入基线，依次启动和关闭各组服务。
 
@@ -306,7 +332,7 @@ OMP_NUM_THREADS=4 TORCHINDUCTOR_COMPILE_THREADS=4 TOKENIZERS_PARALLELISM=false \
 
 查看 `runs/full/summary.json` 和 `runs/full/review-fp8/index.html`。只跑 BF16 时，将 `--profiles` 后的四项改为 `compiled six-bf16`，无需 TorchAO。去掉 `--run` 只预览计划。若只有 FP8 能装下，使用上一步的 `benchmark`，完整实验会在 BF16 基线失败时停止。
 
-另有一组[画风提示词](scripts/style_prompts.json)，保持狐狸骑车过桥的场景和种子 42，切换赛璐璐、三维动画、黏土定格、剪纸、水墨和像素画，另附四条人像与场景测试。此实验独立于上面的 150 张实测图。
+另有一组[画风提示词](scripts/style_prompts.json)，保持狐狸骑车过桥的场景和种子 42，切换赛璐璐、三维动画、黏土定格、剪纸、水墨和像素画，另附四条人像与场景测试。以下命令默认跑 10 条提示词，[本次画风对比](docs/styles/)只使用前 6 条。
 
 ```bash
 python -m zimage experiment --styles --run --out runs/styles
@@ -324,6 +350,6 @@ python -m zimage experiment --styles --run --out runs/styles
 | 推理加速 | [拆开测试编译、量化、减步和两步蒸馏](docs/acceleration.md) |
 | 性能评测 | [生成配对盲评页、检查耗时与失败率](docs/benchmark.md) |
 
-上面的克隆命令跳过了约 202 MiB 的图集。需要本地原图时，在项目根目录运行 `git sparse-checkout add docs/rtx5090`。模型权重需另行下载。Base LoRA 微调和 NitroFusion2 两步蒸馏均未计入这次 Turbo 实测。
+上面的克隆命令跳过了两组原图。需要本地原图时，在项目根目录运行 `git sparse-checkout add docs/rtx5090 docs/styles`。模型权重需另行下载。Base LoRA 微调和 NitroFusion2 两步蒸馏均未计入这次 Turbo 实测。
 
 [版本记录](CHANGELOG.md) · [通义 Z-Image](https://github.com/Tongyi-MAI/Z-Image) · [Diffusers](https://github.com/huggingface/diffusers) · [第三方说明](THIRD_PARTY_NOTICES.md)
